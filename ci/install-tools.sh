@@ -17,5 +17,5 @@ install_tool universal-sierra-compiler software-mansion/universal-sierra-compile
 curl -fsSL --retry 3 https://github.com/openssl/openssl/releases/download/openssl-3.6.3/openssl-3.6.3.tar.gz -o "$prefix/openssl.tgz"
 echo "243a86649cf6f23eeb6a2ff2456e09e5d77dd9018a54d3d96b0c6bdd6ba6c7f1  $prefix/openssl.tgz" | sha256sum -c -
 tar -xzf "$prefix/openssl.tgz" -C "$prefix"
-(cd "$prefix/openssl-3.6.3"; ./Configure no-shared no-tests --prefix="$prefix/ssl" > configure.log; make -s -j4 apps/openssl > build.log)
+(cd "$prefix/openssl-3.6.3"; ./Configure no-shared no-tests --prefix="$prefix/ssl" > configure.log; make -s -j4 build_sw > build.log)
 cp "$prefix/openssl-3.6.3/apps/openssl" "$prefix/bin/"
