@@ -1,0 +1,67 @@
+{
+  "account_class": "0x73414441639dcd11d1846f287650a00c60c416b9d3ba45d31c651672125b2c2",
+  "library_class": null,
+  "constructor": [
+    "0x0",
+    "0x79d746c39074fa962219d3424518a82d6b9414ac5341799f6531924be053143",
+    "0x1"
+  ],
+  "sender": "0x164cc83a0c566fef266e723d26007b6d6624ea05df6ea349f22f7a49ec59780",
+  "tx_hash": "0x7b295b48ca58b3abd1325765fed689376e16e0b0b8134f947e60bb1943f251",
+  "signature": [
+    "0x2f75b1e49f3833a9e5999719474e7815a6c59cc2e3ccbcfe16915825e0f682e",
+    "0x28080ba54614c195a86d6b6c4f4e9b32e88550421a91a0bee30b6364ed8badc"
+  ],
+  "nonce": "0x2",
+  "calldata": [
+    "0x1",
+    "0x4718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
+    "0x83afd3f4caedc6eebf44246fe54e38c95e3179a5ec9ea81740eca5b482d12e",
+    "0x3",
+    "0x55be462e718c4166d656d11f89e341115b8bc82389c3762a10eade04fcb225d",
+    "0x1",
+    "0x0"
+  ],
+  "initial_storage": [],
+  "gas": 255085,
+  "steps": 1114,
+  "signed_invoke": {
+    "type": "INVOKE",
+    "version": "0x3",
+    "account_deployment_data": [],
+    "calldata": [
+      "0x1",
+      "0x4718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
+      "0x83afd3f4caedc6eebf44246fe54e38c95e3179a5ec9ea81740eca5b482d12e",
+      "0x3",
+      "0x55be462e718c4166d656d11f89e341115b8bc82389c3762a10eade04fcb225d",
+      "0x1",
+      "0x0"
+    ],
+    "fee_data_availability_mode": "L1",
+    "nonce": "0x2",
+    "nonce_data_availability_mode": "L1",
+    "paymaster_data": [],
+    "resource_bounds": {
+      "l1_gas": {
+        "max_amount": "0x0",
+        "max_price_per_unit": "0x1"
+      },
+      "l2_gas": {
+        "max_amount": "0x4c906e",
+        "max_price_per_unit": "0x249f0"
+      },
+      "l1_data_gas": {
+        "max_amount": "0x120",
+        "max_price_per_unit": "0x1"
+      }
+    },
+    "sender_address": "0x164cc83a0c566fef266e723d26007b6d6624ea05df6ea349f22f7a49ec59780",
+    "signature": [
+      "0x2f75b1e49f3833a9e5999719474e7815a6c59cc2e3ccbcfe16915825e0f682e",
+      "0x28080ba54614c195a86d6b6c4f4e9b32e88550421a91a0bee30b6364ed8badc"
+    ],
+    "tip": "0x0",
+    "transaction_hash": "0x7b295b48ca58b3abd1325765fed689376e16e0b0b8134f947e60bb1943f251"
+  }
+}

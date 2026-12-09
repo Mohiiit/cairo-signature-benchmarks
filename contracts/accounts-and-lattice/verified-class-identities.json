@@ -1,0 +1,128 @@
+{
+  "argent-falcon-inline": {
+    "casmWords": 80989,
+    "classHash": "0x15bfd9d5e25e5b3de1562f4af978a953aa81dab99fdd93c2a5bfff5ddff2254",
+    "compiledClassHash": "0x16f63f412a579e593fd910a0dd4ed0260f23ac671fdb1a01118593027b7b7c5",
+    "sierraWords": 33413
+  },
+  "argent-falcon-stored": {
+    "casmWords": 80935,
+    "classHash": "0xa230ecad067c1318f9e4136131e15e4b56f4d47e4fd3eb461d67df88ab4716",
+    "compiledClassHash": "0x45b0dadc1930baaa8a0fe57272ff083c8ddaa4d7ab94d9e5ad1f825dbb31fb5",
+    "sierraWords": 33414
+  },
+  "argent-hash": {
+    "casmWords": 81040,
+    "classHash": "0x3018de2860b820c686a63b0f4de3975e4970b2568fc284e73fe95ed953fdb9f",
+    "compiledClassHash": "0x504b6901ab6da9a87806c1edff2091a4aea358980b3141b951155472ca86199",
+    "sierraWords": 33423
+  },
+  "argent-hash-fast": {
+    "casmWords": 81259,
+    "classHash": "0x30cf8f5f81c16774bbab31968518ed8485a6161380e3ee4b839026a3f690ad7",
+    "compiledClassHash": "0x2251102ea3960982946ad5387fed4b5add7d837c028bcaed68e36042005512a",
+    "sierraWords": 33503
+  },
+  "argent-ml44": {
+    "casmWords": 80935,
+    "classHash": "0x1b20f97464f6a7adf7e523646ed6b837e5bd30de1d41d2492abdaa1ae77485b",
+    "compiledClassHash": "0x7f35a9b80ee85d2634cb77046c799b6fd3b53cdfb34ae1028b70093c23f5e86",
+    "sierraWords": 33414
+  },
+  "argent-stark": {
+    "casmWords": 80461,
+    "classHash": "0x73414441639dcd11d1846f287650a00c60c416b9d3ba45d31c651672125b2c2",
+    "compiledClassHash": "0x50a05e7d856785aa3852f3a567e27eddb2f2298596710b184e6f437f978497f",
+    "sierraWords": 33075
+  },
+  "blake-opt-falcon-512": {
+    "casmWords": 47731,
+    "classHash": "0x45d0d6ca261b85d91d43f6e421c4eafb90a71231855b8e81234094f0616cc8",
+    "compiledClassHash": "0x7fab4b4856341f5ca733ddbf5f161c3e13016dece20b6db9becdb797c56ec3e",
+    "sierraWords": 50819
+  },
+  "faest-sqisign-kernels": {
+    "casmWords": 6826,
+    "classHash": "0x2d451e98c7ed3a1ac0f3d5b0462e51ad5c15e47cf4eda9e9316a5d7f17831bc",
+    "compiledClassHash": "0x5232ce084fdb1f8a8b8600e27a87e24d94af7753396e21f6206d275bae17c51",
+    "sierraWords": 4308
+  },
+  "falcon-1024": {
+    "casmWords": 61422,
+    "classHash": "0x5dba9b478a26d71bd229d6871ecf5686d727df3240d07d952c2f65099c51c44",
+    "compiledClassHash": "0x1214ef1b1e9fcd19fa570aa2741898b883fb3933ecafd6246a472f751f607ea",
+    "sierraWords": 48551
+  },
+  "falcon-library": {
+    "casmWords": 58842,
+    "classHash": "0x2709ae969351c875c895a24ab89f1c18f75f5c8203df5dfc7805f8ba9fea45a",
+    "compiledClassHash": "0x113b7c6267af744fd35df8ab82ca6fdd0f75800410331374909fbb26b09bb32",
+    "sierraWords": 59231
+  },
+  "falcon-stored-library": {
+    "casmWords": 59909,
+    "classHash": "0x60e7c7b1be8557673b57dac3d0b9983a45d9042ef622cb9648bdd9e44a51435",
+    "compiledClassHash": "0x551a3fa08019815e091fb27467d5f8d85868a69fd52772b631b4f5b8198eb31",
+    "sierraWords": 59766
+  },
+  "mayo2": {
+    "casmWords": 38698,
+    "classHash": "0x37f7b97817ac2ae613c18771b8e57b9c9cdf5d641db0a3e692d3309568ca98d",
+    "compiledClassHash": "0x1a0a13f301961ae7d59250cf2a031702cbc0d525d55a93a76b16a7bb358d16b",
+    "sierraWords": 39949
+  },
+  "ml44-library": {
+    "casmWords": 79134,
+    "classHash": "0x10a60a573b41eed6f4683f2a4fd59973171e5fe7d7a7dfb7b5609499741d26",
+    "compiledClassHash": "0x5a084e2648028299005f396dc16421bf255514eb1aba9bc29eda7013934d219",
+    "sierraWords": 69533
+  },
+  "ml44-standalone": {
+    "casmWords": 79664,
+    "classHash": "0x2f4018053cd2ee6723ad2348bb6249d44072fa7f898701e11d72536d74ec0a3",
+    "compiledClassHash": "0x59e57d8b03d585a6013b59d5e8bdb3e8f9add9174fedcdee3a3f960458e575b",
+    "sierraWords": 69785
+  },
+  "ml65-account": {
+    "casmWords": 38212,
+    "classHash": "0x69c7bda41123594af0acd8db5934f0e42311a4c421ecedb38b1837559b9bc08",
+    "compiledClassHash": "0xe8d8b0c0c16dcf3be552e02a79c89bdfdcc4e9a4ca89f4ffc4a53ff67c4a70",
+    "sierraWords": 15974
+  },
+  "ml87-account": {
+    "casmWords": 61156,
+    "classHash": "0x5965339d56ad330e6d0e3be175d662bfc1c4997157d3795e37a87256514da5",
+    "compiledClassHash": "0x71aee86db21d566e63cb698d97927022295028281123a9f41c27b01d0465281",
+    "sierraWords": 47606
+  },
+  "original-falcon-512": {
+    "casmWords": 47776,
+    "classHash": "0x7e14786fb646fd539ae0eb7dfb4b4f37be1d2539edc14843a0bd3dd9b584f7a",
+    "compiledClassHash": "0x72fad6048e5aaff5225f4f23bcc5309b317c453355f2fa0ac66e9bd3d8200c6",
+    "sierraWords": 50850
+  },
+  "original-falcon-512-poseidon": {
+    "casmWords": 48149,
+    "classHash": "0x5a8ce500eb2c7c44a023d7bcfb624719244e90d82b8f4b7ceff6483697819f9",
+    "compiledClassHash": "0x3a379131ed48ca1f8010e1e56300e8767b0ab60ec58e8e5489b71d43074275c",
+    "sierraWords": 50911
+  },
+  "original-falcon-512-shake": {
+    "casmWords": 52315,
+    "classHash": "0x6a2ec8ea4779cd8b7cb505ea5e7ae585c71a018628218b90c85372f575122ef",
+    "compiledClassHash": "0x48ec5a21741c74518e7e83c424d5161b621ec15be8ce330cd7d60b4c8f21881",
+    "sierraWords": 53182
+  },
+  "record-falcon-512-shake": {
+    "casmWords": 61308,
+    "classHash": "0x6c02335cd17ea70d1419848691a579271bdf4b5fa8184d471277d091ce4839a",
+    "compiledClassHash": "0x3dad8960f12cea4b9bccd69ba0793d58c04538fb7af149d19beb812b0c2a386",
+    "sierraWords": 60512
+  },
+  "record-opt-falcon-512-shake": {
+    "casmWords": 61061,
+    "classHash": "0x85af1376410bb445423ea48dea05b38bfef732aa7597d6d6d2a132e3d5d0f4",
+    "compiledClassHash": "0x55f46726d65d4b7181599d7dbb4a0744306fb524765dd7a8685b2bb261a7fe",
+    "sierraWords": 60380
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "standard"
+version = "0.1.0"
+edition = "2024_07"
+cairo-version = "2.18.0"
+
+[dependencies]
+starknet = "2.18.0"
+pqbench_slh_dsa_128s = { path = "../slh/crates/slh_dsa_128s" }
+pqbench_interface = { path = "../slh/crates/bench_interface" }
+
+[[target.starknet-contract]]
+sierra = true
+casm = true
+allowed-libfuncs-list.name = "experimental"

@@ -1,0 +1,1244 @@
+use core::poseidon::poseidon_hash_span;
+use snforge_std::{DeclareResultTrait, declare};
+use starknet::SyscallResultTrait;
+
+fn check(name: ByteArray, expected: felt252, hash: felt252, sig: Span<felt252>, verdict: felt252) {
+    let class = declare(name).unwrap().contract_class();
+    let mut data: Array<felt252> = array![expected, hash, sig.len().into()];
+    data.append_span(sig);
+    let answer = starknet::syscalls::library_call_syscall(
+        *class.class_hash, selector!("verify_falcon"), data.span(),
+    )
+        .unwrap_syscall();
+    assert(answer.len() == 1 && *answer.at(0) == verdict, 'unexpected verdict');
+}
+
+fn blms0_input() -> Array<felt252> {
+    array![
+        0xb2e2010a, 0x5c28799931938e6c3c63ee208de34dbe, 0x64b74a3dbb5236f34c048e33b1199dc9,
+        0x14e72135315c7bc487e3d3af4a2dd6ad, 0x0, 0x5e8f5996bd0fb645a6ad2bfa61c3d24a,
+        0x84d796b53add83a87b3b46f79af2a0e6, 0x51e0664feb29bc91d3acc53cc8d8a234,
+        0x38ef7a24240e7e0e6edc4e6d09533179, 0xb9fdf9f10a6173c8060583419f99246e,
+        0xd8ff445152a19dc908047e667b96f4c7, 0x594c7e07ff396fda0d38770d097e9e4a,
+        0x91b29284a300ad6439fb5a9ed76f419c, 0x3f507cd98315fd710d9d7cba0addcac2,
+        0xd1075a794824f7c75193f4b6f0837ca5, 0xdafab82f11c4aa732e4a144a79fa37a3,
+        0xf8663846c39baf3cce744bf5a57d9529, 0xf3c719133c955fe8958b3d6ebf39abaa,
+        0xeb56be0265f54cd7909ba3961c9b0ab7, 0x4577a5ae6f9ef1def82f420bb2a82a38,
+        0xe27b344e3f963e40d23ec74c32f239ae, 0xc0aa6fc658813d528ab38cc19d0e0bbc,
+        0x5ba99160c94290a3875b0edc01f3b922, 0x2b61d3095b55b8f6972c13efe9135dbd,
+        0xb375f6d3eb5c8581de1286343c4b705f, 0xd1815d15a400b21ac3f1d637445e9704,
+        0x7b9231e645719bf50fa33a53cfaa749a, 0x247e116bd081363221545aa19bfcb4ba,
+        0x39cbc665476aeff564e24f684b6e8898, 0x9d76cc3723e1b2c2b2873f728e8a58a6,
+        0x82c7c48ec1b278798c6f24c70b4ead8c, 0xb1c130a06cd95c199b01603a1f6766df,
+        0x83a430c986afb15fea9ec2aa69eeefc2, 0xe98f94f6c359d44bfa1f140f81c18e3b,
+        0xaa3554299041ce607866fcc2bffc5bf8, 0x6761977e9a5e7bbcc546bc10fde223b1,
+        0x24dafc36e4f84f957331362ae13a1294, 0xd4cbbe7d6f6519db6793093607688bc8,
+        0x684222703fba730f226078dbc453e4d5, 0xe28c1cd5d73c836128073a5da5f36743,
+        0x565ecdfe633314a9793824dad16330c2, 0x933a510b637f37614cbe1679da7f49a,
+        0xc294dcb47d6308e63f0b8b5eb1c7a3e0, 0x688b78800422487d002343ec33e32fe1,
+        0x3dbfd717dac600610515b60c03a5c210, 0x60156f6217565d871de7baa1fb33c28b,
+        0x3091ef3632cea4ed289e9ec01bc09658, 0xe92f81701e15d4a22a43819b2e157257,
+        0x479c5214e3d9852d8d01464d9cb5934a, 0x4e98ac1f01dbd09188c2262912d6c7bc,
+        0x86c6859f9883c14136b10c8bdb207933, 0xdf2712d898c4372e07bc5a7fe60e1ce7,
+        0xe984beecc4cfc9be90b43521517b3481, 0x10fc329ed29a81244e973c7b539ade6e,
+        0x6942e4d1e3c769030386aa0d3f4178d, 0xc07ddadcfd0517690003f57319cd5949,
+        0x5aaceafa96a97c859eff260c5c2e97b8, 0x1ef93f2ef68d4317b531e4225fe83ead,
+        0x938a1c6c7b2ff460a4d5911e541302c8, 0xe8ce59dbc75c19045376ff79d1d63caf,
+        0x424ca0ea23ed77fbd1cbb9da61173925, 0x371033527f13bcb76191a68d0a32edd3,
+        0x8786842edf5a1afbc1aaacee9e57c915, 0xc9abaff6676f6707d05881b4734f3c3d,
+        0xd07447bcfba57dd4e10b523bc4d2ab5, 0xe88a74bd5ec5006dffa45b6abf1ad007,
+        0x4828c54ebc03db64d403c8073d09197c, 0xb4998d19657e80cc7be076b3c4fcebac,
+        0xf4730e08892f460f742afdf8c325c1af, 0xe37e6e80e65566967ebeedc8cfc35943,
+        0xaaf66e874e910a9745019b34a48550ac, 0xc3fa242ab01225fabb00104c9e2b938f,
+        0xeaa991bce103a0da5ef2ab5a99984eef, 0x5157397f4f68463a103d61a7d9955bd2,
+        0xc2a4a4919341499f9afd6d31846f14cb, 0x5f22be4b05aec4620b4925aa4670c9a6,
+        0xbc05e6b3ad7e4cbbacca46ac7707c95e, 0x50d7fff534a0729c006cb941202cd2d6,
+        0xb366f5dd71b109052a84e0d68fe4942, 0x5ff05aff4845eedccaaa92494d0d2ae,
+        0x16c2a37b9e320a6c98bdec9773994319, 0xd9597c8b6830041f5a85d192a4e2fb8b,
+        0x4d9e092d4ed13a71a9595a4073ca94a2, 0x9c5e0eced80631ff0c8fd1a544652b88,
+        0x4f9a68ee1e4bdbf494ea45afc7d4f860, 0x5ccf9280b0c9a110c8403be63a12fe9,
+        0x1a3020c09e11ed99dddc43079fde8d83, 0xee4b5f9bb28203c599162fac3c5d4f1b,
+        0x199284b5160e28aa61a601f1d9d365c1, 0x971be7a56359835330c37322a6975c00,
+        0xf62e0fbc67b10e1a99f0128d8636f50c, 0xea2ce592e18e441c63fea20cdefc13d9,
+        0xbcaefe2edbf6b8470f87621c063eb197, 0xbda8857e9e028932636468ce71517e31,
+        0xd262e30d7f08c45367e2c730f9e28b69, 0xa62167ec84278f882480908805c16105,
+        0x30e57434c5da97ba1c93f576f87c8c7d, 0xf6e6143e2877db0bcb4aee5bfc846244,
+        0xadf320fb7c5056723b2bdd8588e494b0, 0x25392c51d71dd2b53669411019e868a4,
+        0xace88d06c82016d867ea2b58dc6aab22, 0x3934591e1c2ead5290cb6fcc24e6c72c,
+        0xa199d5d83f5dca5791eca2aeacf24850, 0x16996570fe9df14ad81cd05017f68e48,
+        0x5cd15af119cb113b7cb0ed8eaf361645, 0x2fb1ce4737c491b0964eadc72cbf6194,
+        0xe21cb75c298fa945a9df745df0f4a6e1, 0x540893ecbbd5bbb060e669b4c7d2b615,
+        0x7dd7f99c5d957b7e508e5f72c55a09ff, 0x2305134d9d86ce71c35a8329ad0acd3c,
+        0x4e92dce900c048621dc642266dac7458, 0x5f40e7d2ec527e103bfcd48391556bea,
+        0x8e7a4d1ea1322e829542c6dfb12db3ee, 0x432534b8cc478419daf710e06c26d801,
+        0x3ffa9dfd4ee0bacdabcbd09dfdc7c406, 0x172c702ad5dfa010775777e4d3230139,
+        0x830124c6bf51186f4a23553fe36aa840, 0x48ff0cd6a8775087e67cc6fb27419a78,
+        0x4151523c4452da3ece748539f9d53f53, 0x4ce67726222b6d494b9b8dcb6d9d47f3,
+        0x60d21c2532bdf76366c8141ca2a53f0b, 0xfd22f49f5afddf597bd03eaaf1c35800,
+        0x54161b4a230b206d8222fd57c21b3a1a, 0xf72d85d82af91f90e7083db40b7ca4e6,
+        0xe31adfb35820fc19283efcb485e0df18, 0x3c5d5b01c852533dc113faa56301ab21,
+        0x13022789a551e30aefc212de4ff15f14, 0xbc8a4cbd39c7e86fcef00dd0b1373dc5,
+        0x204fa238a094f939c806e9f804913015, 0x87458dc3768a45a671348527f494d64,
+        0x5222230cc58480830a14ead28205dcfd, 0xcf0dbe8e3e21859f00bde57edc8dcda5,
+        0x6c5ff60edea493093f1f2c17ab8fef9a, 0x6035db4053eeb35ca7ab74966392e8d,
+        0x687d8e42cc1546c6674953f964cb0d65, 0xfc1cdde31bab8cd6187e54b340108142,
+        0x33928ed80c29274425c763c427f4548a, 0x6bc3a217392d6dd5b6984eb29b75db65,
+        0xb434cd72df929e084838e717f54c85e3, 0xc26be5174d22ca973cff0cc2436a2764,
+        0x33021d0f591070532e0dd240912f324e, 0xbf95e7a972607802f2d763496979c5a5,
+        0xc7fb6d952519aa4024324ce1a74f6d36, 0x6d1c3c2638e05352f4579a0f8cdf4fd4,
+        0xd252b003b646d58e6595aeb6f8d5c81e, 0x7597cb536826d439aa753888c72dcdf7,
+        0xbd617b179501190893f614e95381c361, 0xe927812c5c3afd26054b2968bdc2aea1,
+        0x5b1bf8cfac7ffd3c91c6f9944d0f3549, 0xef3817743e2c22c303fc4523f1e1a4f9,
+        0xddd7d595562146f3524d4976566b9ebf, 0xba6c9652aa9c0771f9ec4a6a8ae94a8d,
+        0x3f0b2a3b31c6877674975ddadbb1ad85, 0x31227676471a7b2340febcc6d2058e1c,
+        0x5cb3acb4565b86e2f21d19a193fc43d, 0xbe790286210e0de1a5a21722f2d58921,
+        0xaee44b1b8592aa471f972195a1055691, 0x4b1f7bd5e2bcb5204a5ec50861f4a681,
+        0x537c7bd5489df888a2d1dd130036efae, 0xa79c01767bee0be8b938ed433478591d,
+        0xa177409736c21c5c8aa716ffec56e344, 0x63a3ce050fe98f472940c00edf55c956,
+        0xb2c86832615657b96eff482378960625, 0x5de9d9eaae5464a00307269f95861d7a,
+        0xe603e09629e7a572913d376f8588376d, 0x93b53c2685bd3234d8a4d12a1cad226f,
+        0x259dcb4f8e084c24bcb1be8448f64897, 0xe36403272f585df6cfd9b0f68382f43,
+        0x22d6c1559359a74ad71fb024ff8c32e, 0x1ac73491284af0da506a46fc539e4b80,
+        0x2ee26b3e585d707ab576ed0bcf59ff22, 0x57d3fd5c888077e52c5f4459501e8a99,
+        0x9363c1b979cd933f5322472b2d3da96a, 0xce86448bc89b51e9d2408751ac8f8869,
+        0x4b16ee948b7a1d5ed6cc8075f383fd5f, 0x77d4e0035eb86740829ed4a07f3f6fed,
+        0xc5f057a6744f600563250958103471dc, 0xc25e6e5bbc30c0b671a378afd122f9a5,
+        0xe227f2eebdcb3a6d6534a7855a64febc, 0x528b37a3341d2a8aa492fd4151777d5b,
+        0x40b2968bb4e92c958b19e051ea2bbad2, 0xabcc4c74e0111903f5213a7a66ae1c8b,
+        0x3a0069cc3b569c62dc6df97ce11afaa, 0xfce56ae04e183f1fd00a271de01249dd,
+        0xfc0733721dd1b0f834b5d4be0d5dc009, 0x809f493013c06c0463444be458c25b4a,
+        0xf59253e0717ef28f49dfa76a3b044b4d, 0x408a9d71ec0a73aad5c551044aae7c1,
+        0xde38f88d5b5d51dd7b16d7f146f2692e, 0xae09035117fbf70a24ce9418a3823f31,
+        0xbd3fd373dda4a396d350c0b4cadaf1e5, 0xa4714a5f20493229550aa804bc080b51,
+        0x7089f3f3e6a77b66315bca1b9f40a1b1, 0xf84a8c8120da8a91416ebd71822bb407,
+        0x16db3bfb416f0a5ac3f32132dbd653cc, 0x8c739f68e7c2d9e454ac6d0bfb97bad3,
+        0xa5678c8d451657e1f45e7909a952e516, 0x15c0bf8832ba942adcf9b5c28b193ace,
+        0xb2581663045361787da5ee39795d3ac, 0xa7cb57341501456e63d930b91d60122b,
+        0x9433c23cbc6757b58467440eba25e308, 0x474bcc7e85ab5b57b9d31c16657f70d4,
+        0xeb56fcecd3fe9ca207e83fae979c431a, 0x13ca6e2803600ccdfc1c363a5e151755,
+        0x8b0d664c234225af01a10f082a208056, 0x6506944e1cf11c72a2c4b8de3dd9e2a1,
+        0x1c5839c423379b5242ce3d8ce68d536, 0x4706d23b21cfd0762e8898b049b04fdd,
+        0xdf1a47a1a81cf3edf8251f521db6b757, 0xa538e611bb152b6ac93638fac7416deb,
+        0x7bf760de223827a96b21f46aa8a42cf, 0x3a3228dc1af093815d96fe0e69b1828a,
+        0xa7a3c7b8394cb696993b64eb46e2515b, 0x1e7850a98ea82c915741d30b1a50ce28,
+        0x219e57efe79978c7c259d9acb090c0f4, 0x31e48eab7bf880b250bf8df293316165,
+        0x8d829126c94f953e2448fce5bb1942dd, 0xc351c601595a02eabaf64977bceba00c,
+        0xa84d0bae68b5816fd4b6168b74821409, 0x92c7552abdb7cb2a2f81b84718dc3914,
+        0xd619f912f188c07c14f62829121e0483, 0x96cbfd606f283e3b048ae1190e0898e7,
+        0x56c1ed1055258971af365397b17199c3, 0xb45bf8b293270340c4e04fb904eea5db,
+        0xed0bccde568359d3e2ae18738f01d3ee, 0xee2091189cb38e6b2594e9476cdc11d7,
+        0xd90963c6f865a24f7933eed69a378dd4, 0xcd133673e442454ad2e014927a94c591,
+        0x2dd776c04caccd30c8f058123a29f3ae, 0x6cc17986a3f0b799103fd7faa89c5259,
+        0xb61fb3bd5e7c10480a218217491137ad, 0x4538c92d1f380a3e739cb500deb8ddd6,
+        0x26bde2303929c2898a2b6da10483c085, 0xf0ab03454faf2516e489361fe31d0112,
+        0xb5be1fbf66b5deae6e8f18cc72f69258, 0x8e38ba8b1f3e2b1bc19681a749e91607,
+        0xef4518f440890abb52d8a9fb8d196ab1, 0x1b7106d7b254974f8d8a2d9faffe9ce1,
+        0xef9fa7501649ab931b735e652c03140c, 0x9a31ba2fda9c102cda1dab7ae48d725c,
+        0x2b4274417fc6eaf8b4508808db2cbf25, 0x3f0697101db46d9eeff7c920b9086a31,
+        0x779ad068dee51646456899f8c6d0f388, 0xe545877af0d55fd41a4af374ae0ca59e,
+        0xfc93da13db004c40d05fff2e9c6d104d, 0xf2f04c255c872ead7d1b14973019fb4,
+        0x122a2e0468b7f28b9a44403d1da0d370, 0xff7aa2f3a55e20934d999f73a63246ab,
+        0x74b405985d465a23bdd7962e2cd58513, 0xa60989d9b5d27851f96bc4011c6b0322,
+        0xa65ac9ac449f14792ab0d3135690528f, 0xd9935fc8b4461d5b0c4bfd898002520f,
+        0x73398e59b42d9c26576ce330f2fb0112, 0x4b37067e4dcc8bd5a8698f92f88d75c,
+        0xc7101967033135afa6dd8b42a76841ac, 0xfc961bb512d489eb9bf4d1764a154055,
+        0x48e11d22662289820b0da358c4464a24, 0xee621325913281512dab785fbe9cde70,
+        0x2f36814b1846cb539409758d0798b7c1, 0x8c0866ff3b348217c5a0599ef8dbbf,
+        0x4bdd2128889a7054c5d0a1a0990d69de, 0x3fa814b5763f86fb7423a6adc68d7f68,
+        0xa766722603333986c5cab892efcbddbd, 0x5523ec6004ecc6c2541e1d9a7ee91660,
+        0x114bc2553c7178a86b3306e82d901015, 0x1d1a6eabb967885e9e8f2d7d68f64806,
+        0x15451ca492d1acb444d9767be252d7c0, 0x8bcdef8dbc9e2329395e3f4e3ce18dd,
+        0x1c529e157c89fdd42c21f608bcf8ce8e, 0xdeab0f144d698e982edf67145d47d24b,
+        0xa11e4148c1325b03eeee3df17153e586, 0x7aab48b635e8717cafc08e168217bcd1,
+        0xeda37fcc227ba444029a4c8721dfdc04, 0xa2a82a98fa7f968c1a21a82ff1d5f5fb,
+        0x2216e732083bbcb667364bcc124bf6bb, 0xb5412e9ff604898a4411f19bc537b4b9,
+        0x2124122e8f23b94b14107ad580d5f1e4, 0x13b65a0bef91e4afa1a662c7d0d339df,
+        0x5a37593b0b519275d58df96c99cd8037, 0x619ddd61b6c5fa904307e296c41ea94e,
+        0x5c4bf54afa0673177fb984d583543ad2, 0x8ee376823590687b2d925f8550368369,
+        0x951ad7f84cb41dd77c5a9215288cacf1, 0x7f2c8b37876157f41c308b66c1ffee83,
+        0xc7e215e13440f841ebc0d5cc6c31f144, 0x53c40e9cffa004fc355b763292fe42ab,
+        0x5152b91912f85a01f7343cfb200d92c1, 0x4ad43493556241fd81d20b5bf57ac1a5,
+        0xbfe3e154165a1be0a6c8c8a19bccfb11, 0xbd9508ca7d72a5688546d84c1c8ac6be,
+        0x22e3c6ae90a2cd9f239fa6ad581a282a, 0x1d144577c8f9d43217224fc480580afb,
+        0xc72864693efc4e930ff035f05f8d5eff,
+    ]
+}
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_positive_0() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        s,
+        1,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_msg() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38 + 1,
+        s,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_key() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected + 1,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        s,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_truncated() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        s.slice(0, s.len() - 1),
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_path() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 292));
+    edited.append(*s.at(292) + 1);
+    edited.append_span(s.slice(293, s.len() - 293));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_ots() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 10));
+    edited.append(*s.at(10) + 1);
+    edited.append_span(s.slice(11, s.len() - 11));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_checksum() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 263));
+    edited.append(*s.at(263) + 1);
+    edited.append_span(s.slice(264, s.len() - 264));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_randomizer() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 5));
+    edited.append(*s.at(5) + 1);
+    edited.append_span(s.slice(6, s.len() - 6));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_index() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 4));
+    edited.append(*s.at(4) + 1);
+    edited.append_span(s.slice(5, s.len() - 5));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_root() {
+    let input = blms0_input();
+    let s = input.span();
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 2));
+    edited.append(*s.at(2) + 1);
+    edited.append_span(s.slice(3, s.len() - 3));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        poseidon_hash_span(m.slice(0, 4)),
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_id() {
+    let input = blms0_input();
+    let s = input.span();
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 1));
+    edited.append(*s.at(1) + 1);
+    edited.append_span(s.slice(2, s.len() - 2));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        poseidon_hash_span(m.slice(0, 4)),
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_bad_type() {
+    let input = blms0_input();
+    let s = input.span();
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 0));
+    edited.append(*s.at(0) + 1);
+    edited.append_span(s.slice(1, s.len() - 1));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        poseidon_hash_span(m.slice(0, 4)),
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_wide() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 7));
+    edited.append(0x100000000000000000000000000000000);
+    edited.append_span(s.slice(8, s.len() - 8));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_exhausted() {
+    let input = blms0_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    let mut edited = array![];
+    edited.append_span(s.slice(0, 4));
+    edited.append(1024);
+    edited.append_span(s.slice(5, s.len() - 5));
+    let m = edited.span();
+    check(
+        "LmsBlake",
+        expected,
+        0x4ffef0333a39b0c29f8f9239f2da6c13e0d144f79472ee7e397e957506bb38,
+        m,
+        0,
+    );
+}
+
+fn blms1_input() -> Array<felt252> {
+    array![
+        0xb2e2010a, 0x5c28799931938e6c3c63ee208de34dbe, 0x64b74a3dbb5236f34c048e33b1199dc9,
+        0x14e72135315c7bc487e3d3af4a2dd6ad, 0x1, 0x768541a90754bf044fa3f0504a5511d3,
+        0x1d4b03fd4c2fced3d7272d467dacde4c, 0x436e584baa3f48efb41d0fcf037269c9,
+        0xa6fe76e58881add3f0b21477a8da79c0, 0xa00deaf0bd22b74b42e4dc3137149082,
+        0x7089a1a7b2ead67dd7cc4de0868d06f8, 0x612acf56ec2fc7603724c25436b99216,
+        0xf1e2aa95365f87976126a974b1acd3a3, 0x60cf655beef159b502de59a2ff768a85,
+        0xa9abf4cd083d73a4ea6e3f3deb40a417, 0xa5de8478eb37b2f039b9528a0ffa039d,
+        0xaad1e210c0e4deebfefa3cdeabd732d, 0xa87d84361dbf20a15e2ac078b2bbc35c,
+        0x70883aeb420ecdb6358dff7955111210, 0x34a9991e7671e72e5ce6c382023c35a7,
+        0x6b556667c31bec7a3714011423ba16cb, 0xc20f0d38ecaf7c1ad63a2a6f0fb0b5fb,
+        0x4030fbf9209175e2687e0cff6989d33f, 0xa0577a34b529b64195651232ec1baa6b,
+        0xa39dcf3d433739a1f8dd112b3fe7a213, 0x251917a0d741191197688b018e11eb21,
+        0x8cce65478b0d182ba0ca3c0a7db4553b, 0x52619129e7ba4f8f28a536abe2106fb7,
+        0x3d40a0c8e37d89c984d4862c568201e9, 0x29476ca4bc34eb05b83c4a793389d06a,
+        0xc2fb46bc95456aaef9afc05dce5ab4e1, 0x347cb5267f7e79ec8d4f76cf2755a8e2,
+        0xff31725804529edf34979bdaedebc69, 0xde70c21c087a080bfa59f8ec815664a7,
+        0x64c203c35f1f005eb4c74eb9f43ded0, 0x24337d5e78b9fe4c76edfaf7ef8fdec9,
+        0x3a2604f08b5dce5a16018ffe0c035754, 0x9579b397170f1dc043999052c404ead8,
+        0xc1bd943b1cacb4d8a42f7bfa831ea820, 0x41ab075a5b2ac97f673fb149b4c4bbaa,
+        0x3a886b89fff286e39f6e6183f8381fe, 0x412bd1c4246c00251a39589c69c47063,
+        0xda1c72a07d49cd6ce83fc41c3fbf4371, 0x585f0d2cade19eb2b3f4be3b60e37844,
+        0xbd7dfeb39e989a212a860fb141b5f290, 0xf1cc8ccd9624dbf467d19dc4e67be850,
+        0x5c15df0606cb046b3d2613114c393fc6, 0x3c5dc8ee4fceb82cc159b3377b159add,
+        0x5cde822b3d732841dc82e3760c5c0ff1, 0xe3e4283e9ca996eee10136ed3a07e847,
+        0x2256b328fe0cb06960c56a76b44f1159, 0x55068843242ffeb37035a676b2f362a2,
+        0xd917607a7231680bc0b161dd7ff3f20, 0x8c33b78a16054ae32b513627e1b62e73,
+        0x90e20d7a5d1e48902586f4b0e5ada864, 0x7773ad56fd7aa5de9fe7d7966f40f257,
+        0xdb5207ec255b3b0ec57232d9408eefb7, 0xa19b9ba065be52c6410a5acb47e9a101,
+        0x9a67b8dd966749409de5b793523a873d, 0xb2510bc7a03b7c25985a740e6db26f7a,
+        0x83a73cb9ded980e1e1532bd6f7150615, 0x8448eead97e0c3499e8ab376b513b2a6,
+        0x90384d33c4722c256b0967775ebe85fe, 0x535af02c2ddde8a8b9a75f0056f108ac,
+        0x416495468904b93fa4f29b2fde3fc911, 0xead1c85aa0f1f8c5ca9e99387a070a6f,
+        0x3a4166faa5cef258a1b201ce90ce78f7, 0xb1d4d550bddc3c25c5498c0c493066dd,
+        0x10c3af393a686650e8be1bfdf66fed42, 0x3f73216a059e740e54a4113650bc5c22,
+        0x64d967d57ea78371ba151b08b1d15516, 0x8536db29849d7e211c1acc5417aaa754,
+        0x48b512914eb08368b5c99d6d1c0ce283, 0x7fbd8280ec318f8c899873204fc74a52,
+        0xb93c4f871c88681dcd5eebb477463d3e, 0x75aae969d3ba46191efed058751faf9b,
+        0xf528c10cd0dbc61795ed031f85bf8fb3, 0xebc1d9da0940a55d2249dbd72868888b,
+        0xb2e97e2e136e3bea47e5146a207fba26, 0x7b42b1f403cbbe57e42e452c3c346049,
+        0x3aabc6d4315c76aa697ee0401e5cf964, 0xe5dada4811844d513f9cb0ffb7519e57,
+        0x817d59f1714dbf5ac7cef81295ae1549, 0xbff2efbdd541d0359de99058dd58fb2c,
+        0x1432e177c818327ae522af8375ef5516, 0x70c731ec1decd5915aa372256e5b0bcf,
+        0xa2757bc735b18aa0c7435d9c2f9f69d, 0x4a39086e3269fa764e6b96bfb0bcf48c,
+        0x68ade6b8aea1a255683dfb5ed0aab69, 0x2be6c705bfac354c29b125f15bb59536,
+        0xe628261177fc256f3011b29d7aea060b, 0x71fd0cb715cebb51c64ebc2bffc4dd5b,
+        0x87fe580c56191da8cdcd15d4862ef4a6, 0xbeed57c5aea7a739887d41e6ec1a21f1,
+        0xc3c70dbca2de9eeed6b476cc29b4c755, 0x63f516ead1ace20841a1281be24244bf,
+        0x1e51f71cd3007604269a4f8cd3bec285, 0x1e18b934c715a3bfecde9642a123d29d,
+        0x962da56fa47ec330185e88d96702be62, 0xad82c1361c4431a57af22c7bb2d24a8d,
+        0xb70ddd031944e0989998fc118db33897, 0x186109a1e691c6afec42c7b23fed05ab,
+        0x1e5fcb0dd984624917d632a0874e52a6, 0xab5e1eab851b44e63d850436d06d1176,
+        0x855b4faf8a5b57ff0e71843b6f4b76d8, 0x838d56bd9fccbe96e2cbe54b741cb69d,
+        0x89e085f8db84e400e17c3c366075d5c9, 0xe440b56e6f2ee6d5aaf7487001d9ba51,
+        0xc961b323ef4c7ba716d89d9240e9e94f, 0xe065cd28bf5b4024c0d77cf2ac5f3195,
+        0x213e28bd16a57f10ef0cd4bae909cfc3, 0x79c2c7efb284d3ce3bca8fc8e361c34e,
+        0xd23a75560e03c2705926b43dc1dd4129, 0x2a516d57c542384c1d5f2ce6d57446a3,
+        0x44105070c3c176e62933c9718a033995, 0x7b26f69dddbdffbae800e77ac5083b75,
+        0xdc5d9bc897bb565a1caa9a8becf3918e, 0xcd458f1bc2ad3ceef2d42e4d1eb10fa,
+        0x1291336417d50a08e183c52e385c2d49, 0x74494afeb1996eb1ffb12fa1d2dc8005,
+        0x39d65e669454af49802047d93e547b1d, 0xfab3ec635e167bdd20961f675f336add,
+        0x162bf137f7f7657e5c9b748a7dbbb894, 0xb302bb8a233268bdb269c34667765151,
+        0x8b5c725e5b822c574e9a73e2b65d32fe, 0x7bfb1d7068f94f039a08904712abfbd7,
+        0xd2eb7d43331dcb55caabc9482f295f88, 0x32592214736d6c67c3baec124ca9195f,
+        0xa2a8a732042a4c7c45b9c44ed3dda4a8, 0xab5a877bf5102969ef45d1df6e9c43f3,
+        0xbd16679bc17d2214315b406d324c14a7, 0x449b9b0bf72d47a5d2cd1d57a861ea68,
+        0x1ce9212fcb8dd49af1b23ede2348961e, 0xa5586d9846fc9305600814608c7a00ab,
+        0x25b059b1d7aac4aff30257244de2227b, 0x3c3dbac67d3f5f8d13775b3742da6701,
+        0xf2e08335724e268e0f2646c6b50a7c2f, 0x15c2776c6d3c8cdc8c26c7c8b570ae46,
+        0xb29a6683112129e716c5d6f87d42a0f2, 0x3bf4c1b56f00166cbda023bb83312603,
+        0xa38d3f4e9f878a7abf8213380bbe56bf, 0x8440dab0da2c5dff371e48e71d141158,
+        0x83f06d8b990e22673f7e762061072d23, 0xc279493f0624f427079850046664d586,
+        0xb0c94173ebd07bacf20df15d33d11a07, 0x4a2e533a28648ea2f16ce5a5a933aae6,
+        0x17a6d04b83a85bedb4e79f191830ee37, 0xcfb49dfb6e043be1ff923d99d2c3dcf8,
+        0x37f36ab5be0f9117319ab2dcf4c9ecc2, 0x5bfedf0e0ac1878c8b51e95d852fd54f,
+        0xba40ae1911f5c3d940fbf7c86841ad9e, 0x9fcef43acdbf845e75a87951aa18a27,
+        0x18b680f38230d73517cb31b838cfb65b, 0xd7e5c45390f6d71e59c8a53141834d42,
+        0x6b23369105a9ddceb133539f4cdfb80c, 0x5e04d61b805189faaecae8012678dfce,
+        0xf0f80130a1428b2fd4ec78abf28d9389, 0x6ad64caed132f5ff7330948ca0a8b50e,
+        0x15779b1805d7be5f1362cf884bcd5488, 0x2d46168f3125a5f586558dca720c12cb,
+        0x8ee5a9a404c17ad3485d43d2960d97fe, 0x45b1606bb44dddb8a3a136d74d78cf28,
+        0xd9a02826da5331ec3d50a5ae27d1f3d0, 0xf243ada01cb1f234714f4509f109666,
+        0x4887e9bb0b5c1b67d1fa30685c2981b2, 0x4a3f28c8ee7b8d419c4f6c57ebc7542d,
+        0x21a4329da3f62ec3c63a0d19afdceee5, 0x1bd6c0138b0c4e3ec8faf20ef7b742c1,
+        0x6cb08f02c7d1e27346fa63c835e849c6, 0x4c04f0c5394a592e7a32c4117a167ac2,
+        0x62fc0c50064d77a78e8cded3ed78dd8a, 0xb6d02321bf752e1c562464a363da467,
+        0x268e3f66726a4f95d11dcd4c499fb50a, 0x68f46a2a191039ca78b7bd0de62269bf,
+        0xcefda087d7ede349c3114425ed9de98e, 0xf106ca8a95dca082882bf4e8ddf071ad,
+        0x44f36ec14ccf8c956a383d14a9a89061, 0x978c9dde5ac640f90d316e63718b267e,
+        0x99e51d237ffe0d0bc55ff878ba452095, 0x4e1eabfe38fb365011c8fa37202896fc,
+        0x88b21eed8b314792e1eb13b286131f2a, 0x13333264a91c2d9a26177a31b28eb9f5,
+        0xed0937ac2bb86fef934a5874a7be4771, 0x5a777c60d35cb51f276038618b1fe54a,
+        0x9f992017b107ef703e0d71260bd69552, 0x435b7f93fc9af0287ea11e5ec7c9107,
+        0xf572abd1156036dc16acf3375e72923e, 0x33cec1c73b6c2a963547f1f6e07709eb,
+        0x7ac0b76ae9a647bacf2cc71ee0ab79ac, 0x86cc561c9777bd1488707e242bb6d25c,
+        0x8098efc59633de84065ba3865af64d52, 0xf78ab857e0f132bae0d955e704a106e5,
+        0x37375b67e7b406718c77383a193539c5, 0x1761d701bfb182b67cbbd4142b4f081f,
+        0x557e5e43b127d883eb3cd97636bcf3d7, 0x592561cc5e5cfb91a91bede8c3b84a1d,
+        0xfe20ac046dd2b72e42a124fda7805369, 0x899cffbf8ff617207421037a5b16d95b,
+        0xfe5222a8c2f62cef79879ce714ad50b9, 0xf9769e6364005e5167c585b824239b75,
+        0xf2ae3c9cbecb36bd2ad94cc776dfb38d, 0xd218790b3f22fe60ba4a7a972e981c7c,
+        0x3d74d5e1ab7197c4c058fa27103f87c5, 0xc0a6c7e4ace184ae4513f7efafd3211a,
+        0xb786ff77c07bb66f27fa7b56bcb75e68, 0x9060f711eda254e238ae5965b89ec203,
+        0xf23e5ab13e46ea51d6ac8724bec24920, 0xec97347daaf0c9845cdb1a61d30920a5,
+        0xf678b8141083fff62fabd600555b40fb, 0x6c4513147524f303c0998942e50a3976,
+        0xc13098f59cbeba6a279d80e6f2d4a04, 0x89fd4bfdd03482f221e06f88705cad86,
+        0x203094bcb6a82468b2ac19834281064c, 0xe3ac065de6ea8c91ea39860b447af44c,
+        0x228eb6ccb5d4139d951978eb34d3482f, 0x3763a6e737d831b241f5027751f866d5,
+        0x8b2c0740a793c88737deb11dfc105c36, 0x1921c3489cf540251a7d0c13540c8ceb,
+        0x3b6e0ed1c7acaf9bda375899d95a71f8, 0x2fca8bae14c018d5d6263a88caf9047e,
+        0x508253ba3ef242fc62999267ceaf217a, 0xcdba876bf513f221887ecc4c1ecf7022,
+        0xe2adee9f3cbae114162050c502a72ce5, 0x468370abd4626b49a04c12f97dfd8b87,
+        0x17afa4ede445eac8bbe48f6247d2d864, 0x9540fb5a464584510ac319ca656442df,
+        0x683715849135a072d05a2d47d7f1a6af, 0x2849a8dd42615f988a8280e3cf589327,
+        0x631679d466f99d34f9bbef50ca1a8777, 0xe8a2218aed780ce9af5549772a717a56,
+        0x281ba3628bff76e7c87ebbd8d7df11ad, 0xea8c8b5b0e71ae6c68fb4a1002375545,
+        0xebdee8e59475b48b46aa4c0cd37311a8, 0x387c1012f42d0a3eaa5f3f2ba016c034,
+        0x69d22be7dc5716ddecc93aea1f751aa6, 0x3eb917b072561c1ef34b8ca17499609a,
+        0x7076cd1dc3d1b4e9dc5825747fff9ab2, 0xb398598294623423febfe5e3b921eede,
+        0x2a37eb2c302d3c7dc42416b383083101, 0xa1012ca597cef2a76b32018935cb99f2,
+        0x84d5d8ac56c3254de935a6aaf5ab2a99, 0x4513e214c1d19b454c081858e36d5bb8,
+        0x1e8cb240a1281822b523d69dc82ab2e9, 0xe0ccbf559611d90e2f727a9e1c49bf4f,
+        0x746daefb3e7d02bbebfce5f81435797f, 0xfc0efb538f1aef29b465a01b11ec8f54,
+        0xac2f355329c327f9af0d812d01f4a630, 0xb9dbbe2302307f80bd9bf9688856f9c1,
+        0xfd3d767f4a71290496896b00144dd188, 0xe99df3fcbd53fcc7cdfce928c455a181,
+        0xe0a7ca731d8e6f08cd45982697dd12b0, 0xfbeeca7bc7ba77619c59ecc8e8008e42,
+        0xa5bdf1d8a4021b3ec4a3092a7b489e59, 0x465f44d9cf2e28582954812d77280c49,
+        0x33a1120c20bea12ccfb555a8d987edf5, 0x6854795872f799dd8473347141a67059,
+        0xabda4e1672f9ad9d9c8bd83bf1b7f7f3, 0x7a77b5ff7ec930704102bbfeef5ca4f3,
+        0x7ac3dd73a7c66b47d9605dea35ef5aa3, 0x40db9e5512fbac6e92bc5528a73d5446,
+        0xf48d0dee0435884ded48f62289721141, 0xe82f013a65afcd9dbf7f23db04e67f78,
+        0x7bc298979351cf8bd821756683c0f9ae, 0x84e2132b9c6bfe00af2904a55e033fd7,
+        0xdf3d1f91ad1f0c888fac33eea7d9ce7f, 0xd59abb321f429cf5760f968c8644be09,
+        0xe1c13649f5de67db4364a7af80ed51e1, 0x352a84241d481f09ceeb9f6e9d76fa58,
+        0xf9999b892dff0c34b0b23a26cc66b407, 0x33b0cca22328e02ce793977567c29cce,
+        0xa74281a97aeb4c6ad30dfa31af8deb75, 0x169ada20e7886b3082ec0defa913da57,
+        0x7f5550d857dbc1222ab97e87fb4faaf6, 0x40212980a3d7dcb4673bf3a102f51bc8,
+        0x5f0e9ae7ee64905f713713aacd9b0e67, 0xb5412e9ff604898a4411f19bc537b4b9,
+        0x2124122e8f23b94b14107ad580d5f1e4, 0x13b65a0bef91e4afa1a662c7d0d339df,
+        0x5a37593b0b519275d58df96c99cd8037, 0x619ddd61b6c5fa904307e296c41ea94e,
+        0x5c4bf54afa0673177fb984d583543ad2, 0x8ee376823590687b2d925f8550368369,
+        0x951ad7f84cb41dd77c5a9215288cacf1, 0x7f2c8b37876157f41c308b66c1ffee83,
+        0xc7e215e13440f841ebc0d5cc6c31f144, 0x53c40e9cffa004fc355b763292fe42ab,
+        0x5152b91912f85a01f7343cfb200d92c1, 0x4ad43493556241fd81d20b5bf57ac1a5,
+        0xbfe3e154165a1be0a6c8c8a19bccfb11, 0xbd9508ca7d72a5688546d84c1c8ac6be,
+        0x22e3c6ae90a2cd9f239fa6ad581a282a, 0x1d144577c8f9d43217224fc480580afb,
+        0xc72864693efc4e930ff035f05f8d5eff,
+    ]
+}
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_positive_1() {
+    let input = blms1_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected,
+        0x206b355fdf0da536f91bc1f83513fd6920c06d3fd6dd60ffc063d2d9f7d115e,
+        s,
+        1,
+    );
+}
+
+fn blms2_input() -> Array<felt252> {
+    array![
+        0xb2e2010a, 0x5c28799931938e6c3c63ee208de34dbe, 0x64b74a3dbb5236f34c048e33b1199dc9,
+        0x14e72135315c7bc487e3d3af4a2dd6ad, 0x2, 0xbe416766c459c2e5681955c99d3d38d6,
+        0x24798b1329a26eee25db784d059b176b, 0xb522da202736b11a847ad93605f4b452,
+        0x8d65db227b4598218b0c7093ca8c170d, 0xb479705c336e92da06e2420f497955ef,
+        0x2a56d43ad03f4ed71dda496036f46a7b, 0x337c5337dba60004235c5ce6c7521b54,
+        0x6064d60e14256481f09614a4852949c2, 0xc5697883267f46a271e5ae4c65f88169,
+        0x37ab372557b0af1b000593d22ea4db85, 0xc792bf477cc99cb718f9e6dfdf30c929,
+        0xa9abd84acc8604781e924e62dd8a8faa, 0x334b8a4084287c078a03766318b14ce1,
+        0x42cabc8bdc04e3cec9294720af5dca3e, 0xc6b35b2f5d2f62d1d96306597e9457ae,
+        0x361ba876efd1c3d8c2322793b6eaca71, 0x6b5d4ae82abd4487f0cbc96016d35a15,
+        0xd077acc11ef935257676be3180169a9d, 0x2e289daaa22168193407bf095a53a1d9,
+        0x73191019424c29dd6f13c9f92543030b, 0x17cc464d2d07dc436ba78b4080f91b73,
+        0xa78c925c991103216d254cdab641b93, 0xc6f4b4d61f6a86128c2b03bd295a1688,
+        0xe422ed298d66a9da9c4f07c621f90e12, 0xf0c4b05f2f7659297b1b26ef091a5b4,
+        0x4d261a2f6edefb4d9923271adc662e55, 0xc6e93a594c22346a19571ad17cc898e3,
+        0x4f0bdfaa8ac3b5e5f69ac4f0cb7e32cd, 0x52f6643064098505745ba4caeab128e5,
+        0x2f73de4a032309dd5d0c462def85a977, 0x36f37c801b81fb3dfdb68b167d168f27,
+        0xefe09e60d308830c2940b5f82504544e, 0xec18fd837f7f6f5352d44f6e930012bb,
+        0xe327f3da796d20182e72470e796fe413, 0x7436f9dbbd5aefd49546f5ab52ed08f3,
+        0xaa7cd736db94bf87544378b4579b5130, 0x9d1afb46c4a42570208c5a7a574baa20,
+        0xf23b7c44ac578213322cc038fcb7ee42, 0x985ba115c904865e3b4bee0521892cbb,
+        0x22df979ac8f5cf206ed0b48fe6c9348a, 0x6e96095c9ed1613ea11250a905cd91ab,
+        0x23ae7f633b6f257a19d6dc1d7f45e774, 0x6f59e4758a0fcac021a9267ded3e1849,
+        0xa90aa06f76c345fb0f5512a34e44f35, 0x1e8378e3f6c863fb966d2a7a135b518a,
+        0x6db0319d083e0e70baf68cf668ede5e4, 0x60162159a69f39a56e0f29a3971520d8,
+        0xd22d6e87ceb9ac8efd1e62cc780e32d0, 0x214a08f927043da8e66d1c762271ccd2,
+        0x814005201bb4c715bfdc7604e69900e2, 0x4b8b73c6a070730fe4747bb0e8d15eeb,
+        0xef5ec0bbc15301bfd653b37d0ce60817, 0xa0a20bdeb5b5136969040622bf974bb6,
+        0x8ddbfad940f1a2b3afa8dbd911e3febf, 0x852614f632617ea36162ab3f9d5806e5,
+        0x16623c3d09e13abb36ca4e6107188e45, 0x1486951655704c11cf0fea8dd618ffa0,
+        0x65d8abdb1290d0487b9edc930053ac79, 0x9db953acba1bca090fd18b1aa763696a,
+        0xa2b4e2468cbf752d6fa97891a3ae99e8, 0xe6081d057e00ae01aca9addddcc519cd,
+        0x6b1e14ee07cea23ef0eaf2618f3ae742, 0x7baa88c3df67b575d14c5ab5e21d3f83,
+        0x5b03270317d63892b4f435a689220254, 0xbc366d03885f708d12ebbb1f3210f193,
+        0x6be8e709b08fe26cada10e921da82c14, 0x7d5e3f89678b97e191057c1c60b312b9,
+        0xa18866e9dacfb3094916dc79e9fabba, 0xc31d4c85e86d06863293a95a2500bb81,
+        0x6a849b02aa530113416687f0e37a860c, 0xc948910dd01665ddc4442f2697362b,
+        0x586c0dc77611cabe765673753e085d3e, 0x58ddf7d8f93249dbcf498f15786aa434,
+        0x53e2f63363bb64561e2baa9dea7a480a, 0x50ad2860d10a1b5cce859e24bc5fa25e,
+        0x6b83d15eff88c4328402cd37581a9aa0, 0x618d831a1f897e2686f40ffffb73e4d5,
+        0xd9ecbba5f13e3754499fa844ba7eed3b, 0xef04bcb84359c00a8f766c74c35305e9,
+        0x2dd684562c27a77bb2c8c707912e61d1, 0x8432bca252330575217c754b1689b9f7,
+        0xc2f2b5a471197212eb82f37cfebc921e, 0x153ba829441df29963df1b2932493fc0,
+        0xa0c45f61c203221d9b9927bd836b7a4d, 0x1ad906c506001864a7b80559792494de,
+        0xd2211d335ae8cc6cf274c79114edb069, 0x2a782b1b574fc2b3f6a32ec8d9435c14,
+        0xd31833d008215de9a2289897c2149838, 0xfdcc994326f398dfbc289560fd15d34,
+        0xce9265a66834e67b1c4e394a7c951bf1, 0xd2ad876c31edf1ea6af0d3ce889f4aca,
+        0x41d867f11da659214438afaac24f0d44, 0xdd85df058e4750df383ad565f2361504,
+        0xf417d858c21e863c4fd1dfc4b9399373, 0xcb2257de927f3004eb435ec931fca4d,
+        0xbd68ad48169737aee984d93b6affa5dd, 0x74fa762d2ee52e6ac950e83f84b038c2,
+        0xb0ed5580488dae1bd58f199b43a84b1e, 0x11a0ab593dc2963acb8a4576fe63f5e9,
+        0xc4d7175f90de6236661c4bb86f70c00a, 0x9d9922cf2717192beac28c18c7f7fb04,
+        0x2f066eae0e4fabdfb7f174c1e182a648, 0xa3b065ee49b5f576d8192bbcc556a772,
+        0x85c525754f8e637a4daa13304c303cdb, 0x6bc9d639ae9f7cd9f9b506793e1e4c7a,
+        0x99bf34a88ddbf632e66638c789431f8d, 0x463eccd5827b598edd80c5d512d3a3a9,
+        0xc723fe1f6871c9a9f53cfda4cd3d399c, 0x25e09f6558f494fec19d975ca7876665,
+        0x820fa2a8218a667e2571b5a5e50f185f, 0x2bcc0c9974fedf286ba41f9f619ab211,
+        0x12cdecb6b83915eb6b33a3344e2ecc42, 0x68e1abece82d104e215abddec72ea64b,
+        0x7e0d1331a0c6b463c16b8976b3af7ecf, 0x652fe955d4913a2f197c14a06ef21f26,
+        0xff2639f080a0a982de13f9063d64692d, 0x98c132844de179660b6f003246391df0,
+        0x11a858b52f036fecfcb173c5d038eb99, 0x488098e48f5391d37055d34a9f069ef1,
+        0xeb68911037e63204b88d6eaf627f885, 0x13ff247f7e7dc9a834d260fcc3e65025,
+        0x6c545dd9af0bd619e51861dd7e15befd, 0x5d3e23deebaa71324ca45ba8f12b07ab,
+        0x56ac230deb70853d96977059f04a5fc7, 0xfa1ca45862d133aaaa9ee2c87edde3dd,
+        0xe3d3bf675699a961c9134c6b43067f09, 0xda97b61a249663cbeaa14312964d5082,
+        0xdb8d68e1698093855d7ed27d201bc4c2, 0x55b01ec658e6a293503a0d3d24d78e72,
+        0x5b2cc7818cce2869692da8415d28daad, 0x5c6efb85980b9c8228e1f5d8459c83cc,
+        0x983a8e53d9c2a07d5967a8ba2cfd1048, 0x83a9f6c4d4a854dbd3fd01c564f60a08,
+        0x11ba46d2702026024856dd4a7db71c59, 0x26b05ff6f9e36a28c85c4881201016cd,
+        0xbd239caa51fcf90d9a5b5fe1023784b0, 0xd929cf8906db7155ab064eb59f46b86d,
+        0x74add3111561449830ecdf9bddb9c9b8, 0x977619d136edb592d2a3a8a82279f03d,
+        0x33b90d92cdb76c2e39a69043e8c953b1, 0x1f84485627f4bb917bde091e7514f8ec,
+        0xcad9322a65db24f5f26cd9554a8f23d3, 0x504a302947ccd56bc64d64daaeddeda4,
+        0x7120984ae81fcb9d8bb4f0622d30d79f, 0x459f2e87346c22da255e53f0507c943c,
+        0xafd645737d642a76840ce7a6038f2fbf, 0x32a410538cec9164eedb1130fda0b7d0,
+        0x5477c13e6b78cda96dcd29a0dac241a3, 0xff3c60fc7deca814965c193795f46685,
+        0x1042deb2f2a34aa9796396773470a00f, 0x882c1914da59fdff9fd501756635f5d8,
+        0xb0641a34421edda7fa785d46dda656e8, 0xa5b9968a0fe56b2633acf6f25dd4c4ce,
+        0x90a1d6b6a60ad76b248c4107e7533692, 0x37eed212c4b1b1bb0d2e0e215487384,
+        0x36d4083b251525eae66360445847cebc, 0x840c16b804fd000292ba6f9924711624,
+        0x419f0607950ea06e8e63988efec45c90, 0x343c3fe197bd8b96e6dffb4a67173fdc,
+        0x2028c83a22c3fc86494c11c48785164e, 0xf1bed9ee82e1518694f8990db92c4795,
+        0x7efa2cbfd3d4d6df7ea8ae5ec0f46243, 0x211803c0dfc21d0a4a14e55ad6a8fae0,
+        0xd2fd3af301e553c2164495da08fe3100, 0xf2b0189e90dd6f2b093564f85e2cd848,
+        0xc7de110822e4ff0d052cb8c7407a0995, 0x5a9d23f6dd40f40ce8a2468ac024249f,
+        0xc77850f19eee95ba21d2ad55e83e41b9, 0x2f5597fc28b41e87ea6b860deefcbe0d,
+        0xf2065b5b932ae82f92732518dee7cf88, 0x4469ddd70b8e6aae7dd69cd4aaf98374,
+        0x4ee6ba542bb598ba072a088de25b03ec, 0x3d52a3da1c85797e0337f8cf76e68805,
+        0x8fe2831547d5288b5c05d0c2657e95ff, 0xc059514ed966566fc2646882ecc4bfc1,
+        0xaf20edca973675a69329d57d74e0c182, 0xce313f69701da7b326761223bd0c57a4,
+        0xc42a0bf649c17bd9b6b0908e499e6a31, 0xa1eae1f0e0be0256083a74b3470ed5d4,
+        0x2a0de1877f6e85a8f5cc9624782caaf3, 0x2f129866f2009dbd4fd9e42a7616b97b,
+        0xfee97a0219259c20734abf58e889def1, 0x409249833a7dae3e25b56672e811611b,
+        0xdcf9e4d520a9f1a0209bbd1714e596cb, 0x8571ac03e59a254b1859d89ec044a5dd,
+        0xe479fc25388e6ed6209965d5af205218, 0xb2b81781210bbd2165b70c07a2931c7e,
+        0x32c87a1c3f4f103251fae8f9a0b35eba, 0xd7c22e8014df0f316a2a1a12af17caf3,
+        0x7321d337d5c40973eb77267dc55ab63e, 0xb25608c547bf04d14b488eecbfcac894,
+        0x6203c6e33dfec5093ecd3700787710b5, 0xf5ca8b8ea4daa90e509a8fd12f2efa16,
+        0x57d60dfbe9b493ba8ea29460c7a14cf4, 0x12848c59f2692e46fbedaab4de1183bc,
+        0x619ee3d5f04c321308cac44c5e3cee4, 0x49770fed7abcbd56b6d557d4cc4755a2,
+        0x434398f9ea04da50a8b3eb9bd4b9415f, 0x8e9a61d96f99579327a8767964f0eed4,
+        0xb0f5b9d9b27c52884ec5203d47597101, 0x670777f55281d867bf16a4a50db8ae52,
+        0xb7eb1f076e10ad5cfe2334d9470f2f43, 0xd9fb39eee9f5c68bb3614c57f1803204,
+        0x7b96c5e30bba3275eaf16046b98c328c, 0xc0d956c56bc866d31c7cd5755a7e851d,
+        0x1b3ce8e0c7a406cd4900242cb368357f, 0x9f8e832bf81b4f0b6bcfe8f42ed4f187,
+        0x43df9e17c8917a78ccb04da74f92d15d, 0xd9732c8e8a563f7bbec592a36cc878f4,
+        0xf5f591c2d5ee8f028832d5af3e0f53e7, 0xa2c401c1ceb84db1e65b051189812714,
+        0x16e378ca9dea14b6ec1851e3be664cd3, 0x821e63b55f03006d831004d86e44277e,
+        0x9d737fce1c7cc495d718dca0516d6493, 0x211db0eaf0c1aa7b8a4aa973a442e910,
+        0xe1bbffa151915e6fabc1fc3cbf85fc3f, 0x71fe43074fb4290b815f96ed64ad19dd,
+        0xae570832fda075f2e217eeb7c74cd44d, 0xe5f62e0bed082cf6c18a24447dc91d3,
+        0x63bd8676e4abac3f567285fae6b3f17f, 0xcc2c2a59dd12703f6246641e7cf16b64,
+        0xd9c803996bd5d021fccf90fefc87170, 0xe10773cb704bcde68fa680c959cd1ae4,
+        0x4d3648c5e8a32693b84dd147ae315066, 0xd2bba8a728699ccdc7793f6c7abe91aa,
+        0x135102ff140fed1c3fb970b49113c613, 0xaa240506571b7a53553072c91242e98d,
+        0xb57559e62b1a45a7ede2a043f0d2a0a9, 0x20d86dab01de1fa61d9ea953e696089b,
+        0x9115034ababca9f8b0a5883330cdff38, 0x23194253ce0e010cbb833d983a08f51,
+        0x2c68e09190e9df9d61728bd8657fb139, 0xf6ab83f3a0e7fb06bdb596e49ca50429,
+        0x363e7ecf9b78fc6a45f5b2173425cf0d, 0xd4284b94fb68ee60325e123acd57ae80,
+        0xef954c1e689d44add5f380deace06be9, 0x7bf3b646e8bae66696674243242985c4,
+        0x1dd7163da141675de3f2a65ff01b8763, 0xbc4c5330dc37841cfa0739c9d24d8a9a,
+        0x79d67e08f47c75daf48505f8d9973b58, 0x7c373d4c1f52d844c36b6df33a818b4b,
+        0x9c50afe6bdc75ec4d1e1326bc265b0f5, 0x67c1d11d1df1ab34a553208f92ae1d8e,
+        0xb3c1a610d0081f005329a067926a5d2f, 0xb98460f482d68cc86d3047e0c347b8a0,
+        0xb55f348113fb22c9afe377144f810d5, 0x2e75c1c2395dccc71c096bb7893fb9b0,
+        0xe68a2a7a8ff699989fc6b839d693a5bd, 0xcc65b4b8845dd7385b448c8cd3b04072,
+        0x5bb9c51cc7ef882de3aef75d0b68a4c1, 0xe34f445d2db5cb1e378445635664d802,
+        0x55f71de41a068ada1bfe0550aef60408, 0x56614d729ede6c1f663da1abdf4dd4ec,
+        0x82bd0b11765589b668c5b5a19063a1f4, 0x1388218f4d9d86deb207daf5440acd6e,
+        0xc8c76be2f4c26670c560496c9fdad634, 0x61520b051e18b85bc9eb5944b57202d8,
+        0xaf3210ba7fbe788eb2d405ee0f353e6, 0xcad296d7e209d606f7e876472fcfa46b,
+        0xa58c52c4de83e832f2345140ea2b8593, 0xe6a8bdcd825e1f0b63e2990b4b052acc,
+        0x2adaa5fedee9e9df22011f964416e197, 0x7fcf6e2f268dc86cc2074a4c1e338e8f,
+        0xa7b65da9a933b1314ceb3a86e7387b33, 0xfcc69e0d9d3486159d94b2fd6395e4d3,
+        0x773024da8b8357602237333fd6c9f762, 0x4ea2f26b050ac21db0a5a5183b2db4e2,
+        0x29bf3029726f3e9fabe2232d747cf6f2, 0x84c6df9400ce9f522d93295f14b377a1,
+        0xb4e4872ff6536caff8b92d1ed0aa75e, 0xb5913ed9b2a08558d88b1afea0eeb7b0,
+        0x8bd5fb01fba8022a0bd8f0a445e900dc, 0x13b65a0bef91e4afa1a662c7d0d339df,
+        0x5a37593b0b519275d58df96c99cd8037, 0x619ddd61b6c5fa904307e296c41ea94e,
+        0x5c4bf54afa0673177fb984d583543ad2, 0x8ee376823590687b2d925f8550368369,
+        0x951ad7f84cb41dd77c5a9215288cacf1, 0x7f2c8b37876157f41c308b66c1ffee83,
+        0xc7e215e13440f841ebc0d5cc6c31f144, 0x53c40e9cffa004fc355b763292fe42ab,
+        0x5152b91912f85a01f7343cfb200d92c1, 0x4ad43493556241fd81d20b5bf57ac1a5,
+        0xbfe3e154165a1be0a6c8c8a19bccfb11, 0xbd9508ca7d72a5688546d84c1c8ac6be,
+        0x22e3c6ae90a2cd9f239fa6ad581a282a, 0x1d144577c8f9d43217224fc480580afb,
+        0xc72864693efc4e930ff035f05f8d5eff,
+    ]
+}
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_positive_2() {
+    let input = blms2_input();
+    let s = input.span();
+    let expected = poseidon_hash_span(s.slice(0, 4));
+    check(
+        "LmsBlake",
+        expected,
+        0x345524db7c0cfa9fdcb841841326239a9f39405d1075debdce8e3c6be5f4bf5,
+        s,
+        1,
+    );
+}
+
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_live0() {
+    let input: Array<felt252> = array![
+        0xb2e2010a, 0x3fd2f3fe3e81f57fc710f0090ad9fc41, 0xc424ff048b3a3f65f7939e5a8e98f736,
+        0x722497cf269702c35a411abaef2d3a0f, 0x0, 0xf7c79df2ea3131cf4dcff67ca8ba5047,
+        0xd57fcd6761d232a1c5c5e5d37238c189, 0x59cde6f53f068655c5cb256a19689a86,
+        0x8761685b76b798dfd877e135f37937aa, 0x6a89ecbf40dd80517b5e90adb2aa3bb2,
+        0xcd239f807f8068b2dde8f3a19a325d44, 0xe2f134fe4f527c8373dc9411cdc48de9,
+        0x7e3bec83184ce719e90e5ba466b53ee6, 0x266c054379c3f01f24c87516a2ddf534,
+        0x15a920a8868d60837bcdcc631aa6aed2, 0x2632763160b019be11507da510305d34,
+        0x9eab3fc4f82ed6ff0d09d4d8180d025c, 0x8aaf8530a0d9044aab20fa52e1828828,
+        0xee8972fcdae86d068fd238f7a0ac1e31, 0xb77977ebac2f938dd5c8e85e1ad613b9,
+        0x26feda72f59877280482c59daa048e99, 0x1aabbee82c57b74f0c7d8fda75294dfd,
+        0x28154f6d906b151bcd019a0ed2fafd05, 0x83b9f1589140d395334f97c028b8b260,
+        0x3664795a167d03f412616dcb989d4fd6, 0x20784220c0929f10d01390dc1bc17864,
+        0xb6594199b2ccfa8dd73d62ead8e58330, 0xba94b1331c90bc8780ca4a4937744929,
+        0xf8a820672169352c8afaea489d0d177, 0xcfcf70e003116cdf55588562a27460a1,
+        0x86bf299f6ebe1060870a45a2f0a9f14e, 0xa0a333c5b315674d63248ea6082af48d,
+        0x56469507ebfd1dc59c7a11ea497cf820, 0x99b3da54bed2b8f74367c35958b2f266,
+        0xb9c41a1dead97e79b3bbbc233b572038, 0xbb499e5fbeed19f0a58659aadde067df,
+        0x233a16d94e769b7b14e81e338d3cafef, 0x5229dd50c82acd936c5435a0926422e6,
+        0x3e2df8972f7b5eda5e6e15c242f592b5, 0x3f105ed4fdb3082185d00a20cf4b44d,
+        0x288342a2c85c0b1c87cec26040135046, 0xdf1e7bc05fa70e34493cd592f56928e8,
+        0xdf38a557bc78618513c7be753fd7500a, 0xd568939cb150670b0ec52dea7ccb50a3,
+        0xb21d1a9894bd1a7899ece16103391267, 0xdb9a6dd471ff890c61111df8f24001a1,
+        0x623ef168e4b3982e3f34771bf8dc06a4, 0xfd90c25f8b1c671e85209484a0a335d,
+        0x716e818f7a5ded121a5caaf0c63a018e, 0x36734cee31d5f6bafd4d276c3b4b44c2,
+        0xef55d0b904da87821912c0c902b0e79f, 0xe64e99f9e34d9ca77d76f93753c3309b,
+        0x724e746a5da7f96583aefe36bf5bd2c6, 0x8d030956a7edea7b2e3b4a8489e12e40,
+        0xa3a9ff76065adec8f51d865d4b132601, 0xa85713d4a61234971730baf999464d23,
+        0x3e6b0285e885c107a9d4fe1b0bcfe8a0, 0xca6e125a4cf7680226051a37206b4a71,
+        0x45d66cea7867fbbb9fe58d12317e87fc, 0x6ac04389b2ff335a6288a34121e92d72,
+        0x702c7f63f99ed2ff74f0370494142786, 0x1cc01206bd3e9e98321d39245857fb3,
+        0xa680d9b87909a57b690eae800eb0960c, 0x901b46bdc2aa5499cb04a41a7bfc751c,
+        0xbe3af6577ebdf827eb6ac091a3ed785b, 0x62cae844fcfe285320b408384f49e257,
+        0x29db2b0b34c25f57e4a7536f517ce1e8, 0xe2e5ef327bda19faa225f7a6becd7b75,
+        0x763586e096e3cc712974ba00a736ba87, 0x92490802e4845801fd26b5726e2e75b1,
+        0x78f1857590e6e0a6ee6ebeccd9b80603, 0x225ba2610683780e3d02cbaecc1ea470,
+        0x5268ee596b8a75d0ded765a39c7b6299, 0x44c1bac8274d588a8f08eba6cdc51238,
+        0x4635b279a94718d02f9b147c3c93cb8b, 0x91aeb18204277c9cb9263c0ab17ebbe7,
+        0x4136be4c49baf16506034448fef979ba, 0xaf797e3609a9ca89c3a86f9a386de8ae,
+        0x92324e1b93c338f26600f50654ef4d13, 0xec8f7f7a3c7b6cee607f3c4944ac4c0f,
+        0xd21a68d8d2836ab58faefcd5510c20f4, 0xe949891da270f0ba8256eca9d286878,
+        0xb21cc7e9adda32628c3be777230d2d91, 0x51a7d2a389a569d4e9968d617d6fef2c,
+        0x7ca65b61d1e42d4c45006b2f53726217, 0xb66b3aedb02eb5676c807a9191b322b4,
+        0xe9c2a5425df50fcd70089c6badbbe482, 0xbc036af69684d2f032d1676cb035d4f2,
+        0xd203f7c24ddfb76e3ef58366446d14e7, 0x4d660f8265be36b43c0bb5f5427fd50,
+        0xc6c4d7ac585aa9331fc701a3f2ad3014, 0x623ea46d7973fd7a0a97f98814fc82f4,
+        0x8a02b60ea83c8b827b917ac1cc33630d, 0xa292abb1ec2f30a018f9c4fa5f770265,
+        0x86b127f855184b3a0d4558cc0b704af, 0x491051944ae054cf85f1d7257cf557e1,
+        0x53a88bffd5e29e42fb333af48ad617bd, 0x192ff2e4926f277fad36e4a6d878d682,
+        0x11b40c85a02e7af7aeded17cd9fdca9d, 0xbc43efb19d3fca9b28d10cb310fd8503,
+        0x6dfad9dc52d1568141b8a817ff073081, 0xc2ca3e96a9fb96872e541ac8e00563d5,
+        0xb4f11c7d116f540de8f025db5fc4cbf3, 0x2f5a5e2669022f386d7b97a39e60a133,
+        0x9141e7e54cc1439cc4901f7391d4f475, 0x926844ce53261bb15fc0d96817a729f2,
+        0x72551cc69e3c445afed9b3d3e75682d0, 0xbe5c396688fb94fca72906909d13fb90,
+        0xbafc533dd31a76f7ccaf2084216fbc2d, 0xefe57f398ec521da46aad3d02c2c8d33,
+        0x459fc5fa5ca2cde3f6698dade3f2c4bc, 0x28aff171a1ef5cbdbb5f591e809037e3,
+        0x21b78e15d38d2c52b585296ce56cd4be, 0x6dc9e8f173b7b711bc4981fb7679a933,
+        0x8747eb9dc2f0eab723cc904b647c5075, 0x163b0c66d82b01af61ee370ca5318ffe,
+        0xe31f3ccdce40f13bf22ead0bb5033336, 0xf915a5543147e7b9458cacec127d5d7d,
+        0xde13a0ea06eea81371f5af93127a24b8, 0x83b1071c191c6be743e184168d7247b7,
+        0xac09f38c492ae14a20c7ddb57f9e4795, 0xc1507d6c782838489dabba086272c1a9,
+        0x6c45e034379a176cf8020e70db650f00, 0xabe640a8b67ec26707fdff2567a5be1b,
+        0x7e972cf4f839c5130dbbcbef2eff1457, 0x90415ec96b8212a6669d726222654b4d,
+        0xa0f9abd7c71a5b0b9f3994459351168c, 0x14d8f56e569f79e56c5515f5695972b8,
+        0x6c253887039e868e1f2b69ec05d5cc4b, 0x909f367836b60d48ff3422e3183cb38a,
+        0xa41aa8afca2ac09d7a41c152a8d8e345, 0xf5a286728aeec146cbb21900ef39d6a9,
+        0xfbec5ada379c768ebc9307a54d29e4c3, 0x5103a20aefc17c7be2d47d55ceac13ee,
+        0x89403a1b95bf377400f5712bbf09e1b9, 0x35761c0a77dfd86138df8aa688e8b411,
+        0x7f068ea30b967dfcffb5353f73fdfbd7, 0xec68aebaefb8feea99d4f7d5d3825e59,
+        0xa1587fc165b3eae3dbfac13a538eefc, 0x2906890873f0634b030ba28ce5451558,
+        0x4540159ffb8ef14f0a0ffe8548239f8f, 0x36183a6b8dcecbf5c627686361fead47,
+        0xcb922f2a4c257aea75271252ab17f7d8, 0x38400b3c46eb76171d8e9cbfaa56fae3,
+        0xb036e7121a122847d973afcefc1e4223, 0x7cf28823a88976be00d7a2f832fb95a1,
+        0xc679c2182c89af6234c9d4982bcb617a, 0x237c07dfef9337b3787bc5b85ac8ee39,
+        0x1ffe4b3fc5c53df4419964c427a7c7b7, 0x8a78c322736263e0ed87cde9822a032a,
+        0xd04fb05b98dd0f0b0277e57234f876af, 0xde5c730a170f7e8db98aaa58b64a72e9,
+        0x599cb407873cd20b27501cd3f9cb397f, 0xfe7f22f198dd20a2e692980d555381a7,
+        0xc096b7dd17b109a43c3a22fcf06212dc, 0x1483d0587a0ab36ef192e3daa17b985,
+        0x68d48c822d31c3bd39f95c50160cd221, 0x4f4f32e05a6836dcffb9f80511d89db7,
+        0xcc18c71c5d9806e4f1063daa23182d1e, 0x4be7eda665a06c413e9312479b28426b,
+        0x7895951f9d81f2e08e578cd60005f389, 0xd227ba04e982eba7736dedff7b02f55e,
+        0xf8276ca3645407cb76157c3fa6442f93, 0x2caf28fa16e47e409829b948b15f274e,
+        0xe0decb0e053f7ba748072f368f8262d4, 0x721bb57616a45d797c7f9b4200fffda5,
+        0xd0234d32d7d156d618e928d78c4a7fc4, 0x5b0675752bbc1488cff3dff4090442b8,
+        0xa46029ad2a7af10b5d9ae72c4516fc6f, 0xf816d3e0728a6372951b810a7b7c061c,
+        0x7ba4b5e010efc1ce1f2b1b6ec0cea318, 0xa7a4fb5493963e8ffcd05324ee31751c,
+        0x55e529acac631d1f079b3e28ccf53fcd, 0x2008ec3ece8451f25a9082d4a1f90290,
+        0xc053222edcbf5f877519712fadb1e0bb, 0x9e8685c8774a1e374027afbea52b9f31,
+        0x7a1355ceef92739ca5024a7931678a33, 0x7a37c302709b3d3a53e72eca67ccd135,
+        0xf351489659a9e6187b3282d1177d1d75, 0x9ace6f1143ab9250631513204570e050,
+        0x9ff4fb1618d3c7a1355002e95143127f, 0x5a989eb37b78b377c4f86e35e7e08aa0,
+        0x2807f377c1c946fac8b3dcac17c24157, 0x1ebc59422a0fc9b60659536025e307a6,
+        0xb23dfd0f4dce40bdecafc25bc2c7fd56, 0x511531fa717c7ecb36095f7beedee02e,
+        0xa3bffb6a914412163a43f77e213ddccd, 0xb0ae8447a8ec1474b8199d4de33ae7b5,
+        0x94d7e4a84bfd61ef32c07f0b2275b95e, 0x588dd71b6f3a08a69455799e0e2cdb0a,
+        0x84b564df272f6cec68c06587f115458b, 0xd2d3b2154f3ab6f25e703ec134533358,
+        0x22fbc17d01db4dd63408b2aff91f5f77, 0xadc44540a900f064a73e7a14a412f17b,
+        0x4878a23fe4143458d7b18159883bf7bf, 0xb04d79a3b4f945f65158130f232feb33,
+        0xa9f4e3b681be1b383a0aa402d08f0a2b, 0x4c1eb99f682217fd088631be7365b951,
+        0x21f59a6f5a98f3e759b6a3572eccb3a3, 0xb6383152e134ea1affef4d7480bc2ebe,
+        0xa4618c4679cd370fd56ed3ccb1d40495, 0xaae268d22ed1d7a4a6850f12d0ab2f31,
+        0xcac3e356b42b97eae610478882356a0, 0x3b60320f636b3932845493e93895fff6,
+        0xc806111e5f95d0d51d02cfd97783597a, 0x38da6d51052092ff67fb9e41dffc293b,
+        0xbb3fa8dd52d1812e444616ba7f9dbe84, 0xbe885cbf11b896e49691fbfe8ea6d1d0,
+        0x5f88628f9c5271345766fcdec5be7ee, 0x29484f8c207fde8604fd13b71d30a899,
+        0x230d3266642d8ae6cf2ea7f61e6786af, 0x4c16e8386baf24ed84314c619f5a460d,
+        0x6be6eb7a992b2829d3193bac32d76e27, 0x97040bbf0e12712a4f64c4a3ac64ee7b,
+        0x3a01ad72f11a5e1aeedec63fcfadd87b, 0x3eb1c18210ef125e63725f92be8479ad,
+        0x2c590a336c8917c4b31e2ac7a96840a, 0xd9f87a43cd55d81ecb956e5fa6806b67,
+        0x19f300202f14592e6aeb8e9de3a4ff5e, 0xa705f21da5b18a18d1b3023c4fd7a96c,
+        0x55a41bb270513f41bf17aa9b8d13bb51, 0x210c74f76571b0085814355e8306478d,
+        0x9eaee1aa729409af6134df4178e1a901, 0x2a1690fc2357c97266522fc44e6b42e3,
+        0xfbf7a0875d741579b6c5a5b03b38fb17, 0x7b75f2fd7ad3192a2123941b8d464f0a,
+        0x2396f6df9f688ae7a7a8db4e4826c4ae, 0xfa3beac8024668fdbe245918d0edf79e,
+        0x914987ea42b5c7db6de58b720619a854, 0xec8ac0329de79c81c50444189223f59f,
+        0xa560c2fe3e345fe330b02788c01b9cd0, 0x882199cb960a663200ac20c0baeb2a58,
+        0xc11ab560122b28463ee7f5f0bf0c6762, 0xba88ce9576283360743fa13cf0a9eaeb,
+        0x9e9ddfaedbe1fc444d8ca01c85cb81db, 0x288395ee156f735215c3f712493cad32,
+        0x2443c4ed2d641be6d09365622c5afbab, 0x6e64c1fb521a17420b2449c9552069bf,
+        0xf462db458cde5b5350edb97725f1364, 0xac6302615eb051dcfe9425cf1c0b9fdc,
+        0x984f4a1e13e383e799598471d75fda17, 0x5baa66a5e962189fe32c1e70b5e533a8,
+        0xca00bee516745a84d13c2f65cddcb5ec, 0x3b05f52ab424369ad84b1f968b17f6b7,
+        0x9fa7e116462b195019a7b11acb05853b, 0xbd77e4a134fa34262656ad899e8dcd91,
+        0xcfe28f8f8938d45be29fe375025ec98c, 0x54536371ed9b7ffc9c2fbb849e6bf4ce,
+        0x3a5c7fc6afc7cc7edb811d2ac80c67d4, 0x580a6b984d3e0bee79a1b7d86b8392fd,
+        0xb9709d850d9c228ce8e58b21d2455cd2, 0xae0384f1cfcedd5ae7e8358691c729df,
+        0x9c742f371166b2f113742252b9f5f368, 0xf9be0e684d88ef8f2267d9c701ad2200,
+        0x57f42378c97f113608ae4c6ffd412491, 0x114710971cb24d6c9cd0e226cd541ff0,
+        0xd6ca3fbe5ac9d12dd3b4da172c94bc98, 0x999012fb824bd1a0e12295d4353c525,
+        0xe8b3fb8fdac3aba2a412d26f5d5ae98d, 0x5d04add008ad149b4c9d88af889910b1,
+        0x608655c0499f06a42060befeb4066b88, 0x4837732b099e97fae0b334f170eaa815,
+        0xb97277f7594765c5d6aefe197cf9f9e9, 0x88b975913a137a0598c0d5a5722591b1,
+        0x9b417d56799f686b6c447b580e13e60d, 0x85488b3ad6f68b7940e3b0464e6ef7b1,
+        0x970b87baa7138d9e9b0ee4f1b49bb5f0, 0x78fda028c3652bd67ba9ddde8dda5d81,
+        0x7badb2878ecb601224104c752da81c07, 0x8de7bb2a60c97e7896bebd3f7b7b1044,
+        0x2d9e5b692331750d551b90c6edd6eaa7, 0x8976f942a0dc03642ce8581b7e4a95c9,
+        0xf2830991168639e87fb2f64f0a49ca83, 0xfc68546aba606dde5d7fa12ac06142f3,
+        0x7bf9fba205d1638aef6132255c2a28aa, 0x4f0ebe39cbd673b621d0c8a4d01333e0,
+        0xf65af5923b9f51fffa8912a2ca842239, 0xa2dad2ecaaca6abf1b5ffa7b1f1631e8,
+        0x74219e82f4621b90967e2b1da4189d3e, 0x249c3ad50a5f2732de768b05fbec109a,
+        0x82e89d0d23474b2f9240425cc5afbed6, 0xbd740ac4cb06b6b642c6f3909161c3bf,
+        0x70c24d1332a67f9de3fb978f9987d1cc, 0xf9d520697b35c2157a8741455d0b79d0,
+        0xbcfc7011bc442df640276d9f02fe27b5, 0xce8ccfeccaaadcd84d90ad163e261b92,
+        0xfb6d1b40febd3c447fae009cd583949d, 0xdeac92196d7af3a4b4e9ad87b7fb8ac1,
+        0x48bdfdf0b0db875dc40c1418e9b33895, 0xaafa44efae2f249d8de5eb5213c8c8be,
+        0x34f7da8b37ed3dea040064dd729b2542, 0x2f8eda7cc4f6749e9246b60e8666366f,
+        0x98b4bff0f25a343b19680d268815eea9,
+    ];
+    let expected = poseidon_hash_span(input.span().slice(0, 4));
+    assert(
+        expected == 0x6bdf6401b3aaec5b1cc1ee4f0546712699f9bb5223f9d43396a73c92f757f4c,
+        'constructor mismatch',
+    );
+    check(
+        "LmsBlake",
+        expected,
+        0x4583fdb0377ae8d54f7e2dd5f7c6f6a364064221e3d52a6ab5d838a9a5cf47b,
+        input.span(),
+        1,
+    );
+}
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_live1() {
+    let input: Array<felt252> = array![
+        0xb2e2010a, 0x3fd2f3fe3e81f57fc710f0090ad9fc41, 0xc424ff048b3a3f65f7939e5a8e98f736,
+        0x722497cf269702c35a411abaef2d3a0f, 0x1, 0x9cb7395bf74a1138a1759b91305bcf26,
+        0x382cb79f7580a2625a83ca5fc17ccdeb, 0x8235c420465faa896070ae5d360f0240,
+        0x82bd8457f4bb76aab8d5ab0167b27080, 0x8a2d336c7ca031ed919462521fe689d7,
+        0x36ef556bffacaadeafee6ca0f4dcb765, 0x7d5e79919c28701956d39b684b3b87b6,
+        0x13485c339ed862970f5192eae036448a, 0xc7298037b552bf85700c1435b58d2e64,
+        0x4cd9dc0c11debf9f462ccf756556b5c7, 0xd79990e211ba114461abb1566ad3c1ce,
+        0x58435b50477039046154986122429820, 0x95dd86bf960d4c2a98dcdbe8c52ee40,
+        0xe0ef9d3baee252fc9486c19b2cc777af, 0xcec8995502b8bf0f43fc079af8ea1f52,
+        0x762220fcbc574f90a311e960d578a427, 0xd2bd5c1c85147e69393ac7aedbafd196,
+        0xc6c4a9a237b759ab44ce71fa0bcfdfb6, 0x159e715411b3a7c47b70443e2d181440,
+        0x99c07c791ae7d1ba781efb6f55ccc4e1, 0xc4a49bc4684447eb4333e013d78772c3,
+        0x3e14aacd1ea7976f4a6e1f60992505a3, 0x4720b83cc024ad3c411ce1e0bfb1249e,
+        0x94efed61e934c30042a1415cfa8c9459, 0xf0867973900dbf7f68663287dd3dc493,
+        0x199a502f41caf3bed2172792b120c8e4, 0x2e3323334fb265f4700465f9ba9601a9,
+        0x7f8c9c082d6cea3edf588e86948cecb, 0x5911ab6e79ec4d61186ce9618ddaedad,
+        0xc76184b7ae21fda2af17a087ea465e1b, 0x6a1d8bb5d15d9dc7d3f216a414242532,
+        0x4311f5a37dcaf2dc7b8346d2b0446eaa, 0x6a514d64d86078a88c83c9ec7246dadf,
+        0x981c6bb6c1b60af272a901799f08bcce, 0xba635bf4043710678e819af672c332b0,
+        0x72826dbf1fc6a33d9107c4693c3577c3, 0x4f61226acd1d3c1d2a9083efec8ce3b5,
+        0x82b85f149d0da3aa4483b86595d41ae6, 0xa902a81519613b59a810409af95c6feb,
+        0xe179f86aac4608a9804b4d69be5866a9, 0x3ee18a662acab0afc37ca1803317ca8b,
+        0xb177788966c9b52d069b006e2b0b78b2, 0x51ebd20cbc253d632c70f2fcc89419f8,
+        0x59b69a25fcb229b5c4c1c8bf1c6e8a9b, 0xf18143b20d1da662ddf593d9bb8b94ad,
+        0x97b1989a6f10854320ba59895b9d8369, 0x4a7cfd05b2a9bdd8662e16cd985b8de6,
+        0x1f5e8b8a6853963238cad9294b5c7abf, 0xb30a57334d026e5cb27900863252b232,
+        0x367df59325a6fd554862638e5909051, 0x7215b8bf9e0ec5498f5783bca151af36,
+        0x28caf7946195d7c9e82821d3ce6907a9, 0xd144a990e3bca55005a44d63dc905ec9,
+        0xaaf773e87f1a066fc23159a2e174a88d, 0x9b5eae5879e756694f19a9673572fd77,
+        0xc927ce33fe908f43bc2d967ed1b10a2a, 0xe8cd38a8923958b0e122beecd5485c8e,
+        0x345c777b2c7ade8051721d755d76b248, 0x315a44b4f1b96964d7906df749606921,
+        0x44e085e1353717049363f47f5ed383f8, 0x872a4c2958ffa24171779a37e83bf629,
+        0x359b4761f377f3f866596f873e5646f5, 0xf02685dc2a2dbd7934abfe6a451a5c53,
+        0x9506b17ef67b8cf9ee1b5afb37a9fad6, 0x17185e660267890a171ed8fcc487a13e,
+        0x2da5390ade7ede73ff5b73e4d295c320, 0xc1036875b8f6560fec27fe4e028fd523,
+        0xeb8e4242877ebaec8a7bd7f6f758ca92, 0x2f9b38d63f98567b3010b436b4402581,
+        0xacd8a3f88b46e8be5c3b7a8dbb9a73e8, 0xf6f8fe80070a162f63cb64f5ac8d7564,
+        0xe10ef64b4b5d92c68fb9a607e1e8e5ed, 0x9a78ad16d267b95da9cbc71499e2cea2,
+        0xffc4dd2053bfe7e80e651c2f9b92a6af, 0x34b9822fc38531b98d67a50100c0af4b,
+        0x47eb8362d39df4f4c8537165c54f80fa, 0xccd5d6def9eac6f83e53d2539077d2c6,
+        0x628316503d79801816a4e66bbcd1e280, 0x5bcf730f3b489ba874e8e07768e92476,
+        0x872b11bb5bad2a3155e1d912ff081b3, 0xa96e11ad3bcf00c3395f29a7a4c3971e,
+        0xc20716a2a3ba3b36e10ca90c5bd70341, 0xbfe81ccc0746a7f83379420e51113cf1,
+        0x15f6826da83cfbac337b8363440a8ca9, 0xfb84397f383ea473399194de3c65a89,
+        0x26b80298d4327d3f90a55ea1a4c7f5fb, 0xc483552859a3950e30f73c9729c8d03a,
+        0xae03cbdd4404bff04497f956239dd1f7, 0xa9a614151b3cf940a68d431904939a72,
+        0x1e2864462ff2f1a268619cd5767815c4, 0xc0d1b64f42ba885c5262dddfbccb6e59,
+        0xf33a257c8a19d64053d092677ba82294, 0x82799ca8558d809cbfdcaffcbd126612,
+        0x79217586c35996271d930e45291b5d00, 0xbba3fec3092dadccede09559d247bb79,
+        0x6522f759b7c44b4613b0a146bb6fa84d, 0x6f979bc318a2666c07ae8ef3f3e52ef1,
+        0xd8ed56890407d324abee39400d481321, 0x450af51e5883e5a339952f4f488adf08,
+        0x2e41905685489f4a0496d0ed8349a29d, 0x1efd3207ea15336807c707bac4c55e20,
+        0x23c0127ff738f25168c72d68effd97e0, 0x32f9c4e00937dfcfb4f1701ad5e9f0e7,
+        0x26979c42f149578cc29f37dc2c77f5a5, 0xb63fb2d233678bf07a4339bc2fa002a1,
+        0xd4b93695f8f342d8fea59287ecbb009a, 0x9346691d559036f0be581ca4f0808b36,
+        0xd3a78e6a94863eb6e0bd369d3f5fac0, 0xd3e8cd43429367505b6cebd3dd614184,
+        0x6b897e64d0168468ce6b43fcd54414a3, 0x16b11d5d38b5a29cb09e4b5ee809e345,
+        0xb0556f8320888900ee1030d5a77ed2db, 0x4ee0d803f923fa8b05cf6de6f5e02898,
+        0x15da52d0f7b98854412a07d299134ee0, 0xa4060b773c592ce1869ddb73fd8aaf68,
+        0x822972485a6afa9691e8a66d9efc72f2, 0x88a685d91b63b07e6918b85e2b128ead,
+        0xa048c779cf7e04755b4a5fb1521f49e1, 0x294c60edd6130d354574093026c1893f,
+        0xe3580c810f8c99d7c2a41f778de3c3f6, 0xa26f4bb16b0e71f11273ebc28d5abcc1,
+        0x53f579fbec3c989ba91a2eebb6721a5d, 0x76278220beedb60a01465887245c98cd,
+        0xb9433fa965c50df5d35a1ec99a067ddb, 0xbd933e867aaf78b8e42a472cb9ab016,
+        0xb8f706bde0dd83bfa7589e234126f2b6, 0xae0e3aa73cf65a93d2fbb4079439f45c,
+        0x1c51684c8a41c68a3d3534ab3e1ea053, 0x733501e6b0d5d735e9ca4c3bdabd0a7a,
+        0xff248d4ea8898140c846b6f8a46c056c, 0xb59389a8f546b9a06d9312d809df33b0,
+        0x8e5a2d729c81777409548c0485b8652f, 0xc79243072ca531dd4f59af7cc3c5c839,
+        0xee608abf2e6c4ef32a8b2bfd6aa0c1dc, 0xe376a94127fe40bc7f87cf19370a2b7e,
+        0x7d71deaa35206c5670c7fb89b9b73d78, 0x93e9cb0575fd140d8f8102e37e89465d,
+        0xe0e5c59c0a7b518bded4f3bda3fc7dc7, 0x7830d864aa74616192ccb0b13b3477da,
+        0xbf2977b73a8605220ba6d7ceb423507a, 0xc054213c038377b36705e6c7f4f8b123,
+        0xfc738a5c47f37fcd6c549d69515e96a8, 0xfcf828a2b50c5f8cba786fa374d43617,
+        0xcaff9c18386f2ba45294ab2608d7fdb3, 0x687c92f3c75e4531a798101f64ee6d23,
+        0x29de250bbbf7181b9b096c4ebdd10d37, 0xa294c5537a7a9de3b55b82a4b8e8541c,
+        0xe5d9dab3dff4ffb6af4bff228402c663, 0x13a456f78c5b37ef588fecbea6721cf1,
+        0x3287207b317d6ef763b820fb596f752f, 0x64f18e0ff626c6f45e81c2d9b176954f,
+        0xc0913c072ff29320f503d136b4666db5, 0x74710dc05926918986ee8ea8c9e63d72,
+        0xe28cc449ad521ba144f55e1482e2e2fd, 0xeb294fd8b2e92b89be5ea8fda29cfb4a,
+        0x76a5d77ce6fbe61b2663002d1c3b7d4d, 0xdaa5e3317b081203e511c52fe3647124,
+        0x560cb017e4deb187f045a76d8daddee, 0xd5e0e543dcb368dd350185e98cd29607,
+        0xe62aff4888caf9febf4ec4c2ee9270a3, 0xa1684582ba83d8f13d642fefaa778365,
+        0x68f6737d57c41bf51b1c54f7f9f1462d, 0xe8e40635fbdfac810b85678ec1583675,
+        0x16ce0b9e0533c060b3ed40d7c6e8f36a, 0x6022d1854bd08440c6b59a241254ae4b,
+        0x2955e25c9cc5a036de35460c9d51d7ec, 0xc0a3e6ebeb255411458bcd9dafccef1f,
+        0x9edd5aebe2eb64bde53b1258a2fde73, 0x236aea39e4a2fcf0acddb5a3036a4e1a,
+        0x4e1a7df46271f13138180529a7185c7f, 0xe7006bacd8b8acd3b53e9ec9ce0e4a01,
+        0xa5829b2f769e8e24fb79b56dc08d0850, 0x3744d440c3d106823884cd5676060bb4,
+        0x8ee002758d61620eaae997f725612d0e, 0x4d129f3cc3451eb9ddf41f68e7a93cf1,
+        0xefe7dc9a78b6ff916fcce40687a27dd4, 0xf6c1057b93a4373b595de75a3447345d,
+        0xde0d478deabe8f0de18822241d88acc, 0xc53e86250be848df37059660fb2d9e8d,
+        0xca7fab9430bf62b6f6aaa4ff4a5d528c, 0x5d846e8be8ef79a65b2de3957363c33c,
+        0x74d636d5a9e0119a134dc1b982f16e06, 0x5209d112b34077d045d2b7edb29af530,
+        0xfd4e0f08d7992922da4c21ad5be7ce46, 0xd8d49cb9f9a2ed3813e4bc831210c4db,
+        0x8818c881336fe1f30fc1360679ead1da, 0xd063fd2cfa2feb46796c2871b1d81daa,
+        0x6683b852fb0236464e25a5b0f3b2f32c, 0x271b3ef47c7a7adf1539ed148968aecf,
+        0xba938b96970b4e2a1988cc126ec651f7, 0xcb3f932a1da05bd441c26f4e35d86589,
+        0x202d934ba64bce746f453619b80bf2aa, 0xb31a29e3ed878c2e04015599157de68e,
+        0x3d301b0baa4e30c0fe0966c06bc08311, 0x85bb853b33dc60f97870497ce6cbfc96,
+        0x3e66169a89cb800a5759ca2f17df1d65, 0xaae1f086ba75cd6cee4befa1de51adcc,
+        0xfaa513f94f0922e40b0ca136f3f9ab11, 0x1d9258a46b094f18a45e239a765853c4,
+        0x97e7f4b6185bad4b31fbf9d3a94010bd, 0xd4b660394e6be153783be3b235307813,
+        0xe82ad03dd2f87897094c44d4edaf04da, 0x6e2ad395c97dca982997eed616b3120b,
+        0x537f345b3f4afa545df9291d0f549673, 0x97f08d2624429d18efff62a8fe6f6a7b,
+        0xf7ae520396dade78d7f5dbd3a600b488, 0xd62e3b69f44bc0bc734b7fafae082712,
+        0x730dae1cfa03703b7746def6670b1843, 0x90504734a2f469624471022c05365204,
+        0x6499760d9750345536aadb7b7be4a9f8, 0xcbccfad982689641844b90c3f4bbd065,
+        0xd94be8468706bef2b0606aab23573a70, 0x470e74dfbf8b6046cd1ba8ad7bd39dd7,
+        0x79092d5dc0396733c7582517fc5bcc84, 0xefba51a9241877a2b2906d3b5ad4be25,
+        0xbf7c78098d705948629048fa0da99e5b, 0x4d87cdea566d4fcdb30e14d80770b5cd,
+        0x43357096e2bbbd7f552dfa16e0cd54af, 0x9f1b07e7f7e0f33f06a2e826dc7910b4,
+        0x4d967d859c7fa8d5bf5516dd0fb8147f, 0xa2d30dc18025ba6e9ee945cd54463925,
+        0xeaeea537d98d73b12914dac6de9b10ba, 0xd4ce29ee78270d8cf5db9216a938fad1,
+        0xe05b74278433fda84e5011a33f5d8ece, 0xcd53e991dca0c3026f10efcd3d4b24e9,
+        0x2e282f30a2c2da37e5215e77d3497d1a, 0x3c2b3c40052a92710aaadd7cfce63f2c,
+        0x4200bf8a00352d604b7566d27fbbca36, 0xd8a7dfa519cd63f1db205e8b88766902,
+        0x109096dcb4cd281e4e0c5528e8db5679, 0x1ebe90fceeca7aac1018f92611441df5,
+        0xc4a82f160d1ad0577d8a1de39905fdd, 0x1423098027cefbc9fbeb1dc87bb7c299,
+        0x440b2d8a923c41c70bc98af440f0f96, 0x1256bdabe87a168fc39f041ee86ad2fc,
+        0xf66b1b951a40aa32696b72f678bec4a4, 0x9ea584eada37a180123fba5d88aa02d2,
+        0x3113bda6ac939fa4f802fa530f28e06, 0xa2b1cd1ac71b5db6ed13da5e1dc94039,
+        0x9e320def77800a4f731dc685c7dfb2da, 0x95b3c6d78682ec8c34758ae7649f0e6c,
+        0xfa12ef049d1d6d6420974da4fa3b9f37, 0xfe53130c29d528c18853d41956ca875a,
+        0x4158f782efb577cbc3d0276518b97836, 0xbdb49fa9cb5f5b51f96aff17ec3d28b,
+        0xa9d3c8bd58e993d62bb07a5301c47c63, 0x26aed53b91fa56cb61258551f6a7bf3b,
+        0xcb7b5757c53ddcc35ebb550e81c26557, 0x9f61d3f7c6902546762c542ed044ecf6,
+        0x688d19481000c0619a9cf448e1d860e, 0x2855c353a4dc3afa6bf3566a9c6d3f26,
+        0xf45ad97480172a2b847142256e033820, 0xce987900490e1e0490791a853cccf440,
+        0xd9d156b14037b5c4b123fb3ebf435ff7, 0xf40319cee29817339c81e501726b0d6,
+        0x99b724bc314febfb87c29e24c3fc1f3e, 0x6a0f16aee804f8e7b174aae7d76524f,
+        0x72e1cf1010245a86b32a022087af3bd5, 0x3830e9879d4c2490c5144a6faf03e581,
+        0xcb5967a2f2b4191f21770f7c76f868d8, 0x28bc4bc1a436a1877845aba04b2eb34a,
+        0x7ab23367f28501967afc69f9e8053b0b, 0xfa403b57c59af94c556cf22a17a5e096,
+        0xbfdeec8b26e93e97e21b034dc4486cc, 0x64a2cf33edbfdee5d2bc098c87e7a581,
+        0xa3a5bcaf7e6cd194a088d4d3b766dbdd, 0x91fdb34e4e80091ebd64090ec84b2629,
+        0x24a25745084e7c326a1831b2529b583, 0x9685edf9eac817913320b1e474cb4483,
+        0x891720232b4b70d4e52fe6d10b8e5cd2, 0x4f0ebe39cbd673b621d0c8a4d01333e0,
+        0xf65af5923b9f51fffa8912a2ca842239, 0xa2dad2ecaaca6abf1b5ffa7b1f1631e8,
+        0x74219e82f4621b90967e2b1da4189d3e, 0x249c3ad50a5f2732de768b05fbec109a,
+        0x82e89d0d23474b2f9240425cc5afbed6, 0xbd740ac4cb06b6b642c6f3909161c3bf,
+        0x70c24d1332a67f9de3fb978f9987d1cc, 0xf9d520697b35c2157a8741455d0b79d0,
+        0xbcfc7011bc442df640276d9f02fe27b5, 0xce8ccfeccaaadcd84d90ad163e261b92,
+        0xfb6d1b40febd3c447fae009cd583949d, 0xdeac92196d7af3a4b4e9ad87b7fb8ac1,
+        0x48bdfdf0b0db875dc40c1418e9b33895, 0xaafa44efae2f249d8de5eb5213c8c8be,
+        0x34f7da8b37ed3dea040064dd729b2542, 0x2f8eda7cc4f6749e9246b60e8666366f,
+        0x98b4bff0f25a343b19680d268815eea9,
+    ];
+    let expected = poseidon_hash_span(input.span().slice(0, 4));
+    assert(
+        expected == 0x6bdf6401b3aaec5b1cc1ee4f0546712699f9bb5223f9d43396a73c92f757f4c,
+        'constructor mismatch',
+    );
+    check(
+        "LmsBlake",
+        expected,
+        0x450adad3dcfd3a1a8f84e4102ccbec7aa7f1f72efbfad20f334c890a5c2cdb7,
+        input.span(),
+        1,
+    );
+}
+#[test]
+#[available_gas(l2_gas: 100000000000)]
+fn blms_live2() {
+    let input: Array<felt252> = array![
+        0xb2e2010a, 0x3fd2f3fe3e81f57fc710f0090ad9fc41, 0xc424ff048b3a3f65f7939e5a8e98f736,
+        0x722497cf269702c35a411abaef2d3a0f, 0x2, 0x151eee9896dd475bafbbf5aa52e4e50a,
+        0x787bd2387ea552323c66578593c06397, 0x8ed85d1c011964f30bada68f1b0d3ae8,
+        0xa20669fb7877b1be354ac50853a5f5ba, 0xbc862ea8c782eba5d431cbe5ab4364d6,
+        0x9842147f2e245652e306f5f4ed4d014b, 0xbc23e35915c9f16ce30658e0727cab,
+        0x3689f6891301b60720ded3cb8d3041, 0xedd5711746c330428de8b16bbb118403,
+        0x3a5d125b4fd51d57bebe3c487f7aa6cc, 0x9d9f8e7a0da0016a5d87692f25ff37f9,
+        0x3d7e304ae58ae4bc83cb168fd87682f7, 0xd2bf43ca708a33cfeff98290d4fa7d1d,
+        0x86a50fad431c6f93d77db44e26c3c075, 0x302733f1d7ea8187e83c2368d2128f8,
+        0xe47d2f5f95c0a7c3a556c1342f5f8035, 0xe37e4459043f907dbd7525c0c0c66b3a,
+        0xa8601eaedde99384a647eaf11254dc17, 0x57dd4e42389b28fd10353904e1e933aa,
+        0x5e005500fdacdf9a4ead87fc8f9ad0ff, 0x364b5a03b2dd09ed70d40091382f86c,
+        0x97ced857c5bd6e65bbc0c04cc840ee28, 0x770094c1018b4e2fbba810ed55555055,
+        0x258581caf406e46b6c5354796d8a7118, 0xdb704f9dadb9ff51cd08d86c378873f9,
+        0x7af1a11e3f20dcb54865935625a8e415, 0x88d571b635a538b2ef192d210c0818d7,
+        0xdf8f4ddc08c8f7e48258bf8b545e0d25, 0xa5a1a36a4627d00a633433392f69c860,
+        0xab762164ac72679e9f772938c886b36d, 0x4449e6dc3e05fffbf546b0c76b503c86,
+        0x213b908e962cb48e0ecd5907e3cab654, 0x7a7be95a69e52e811c6a030573974089,
+        0x70b1058f40868a8652eb1a9a3739119, 0xd8761d62fd1ea3146120908044a24864,
+        0x40a30d5e08eb90590dbbb044345d0da0, 0x8be399c111f76393bbf9507ac7c4725a,
+        0xfd57bceb71c1a3d44dce2e88558b54cd, 0x4fdce353fc5323bd6631c8278b677299,
+        0x7d6fa5f1566c5f26961a713b91f1b761, 0x85d85b9821be5abbf40a085610aa9fad,
+        0xb9dc951d84b2765a58f98674b532848, 0xb0b6c088ea70c1204ade229c17a098fa,
+        0x752ba19474e28112afbdf33e513e31be, 0x7d711d3111f8519a2098a54716f5c702,
+        0x2d1c4ead2ba8204c5826c3e3595a2e8d, 0x991f070cebdb3eecc2591bb3b92c99e,
+        0xa7a585ccd19a4e6344211a9663217d5c, 0xa6fb104fdb45a42f10a2d3b54c630074,
+        0x87c9ae454d663c9f6a5d34894a257fec, 0x31dd8614c4abed5b57990f5143b71e2d,
+        0x9ce3f22adcd3a749ee2b2e118c535267, 0x53d702d2f79bd38106faa68c5f45baf6,
+        0x46e505b13d8aa8683d8b6bc1b154c171, 0x8c42ed56ed219be91e0262acc422983e,
+        0x188b311c0a466f5d70b19e96edf78cc0, 0x4bf965f850bb81952c744928e7d7c3fd,
+        0xa9d2dc3a1ab6387dfae3cdd3ca9db63c, 0xac10189d158a3916f20c014b424bf6d6,
+        0x84001fd9e4647a5da4c950f052564bf1, 0x80a85299b802e631a48b794f0d253956,
+        0xb1e45bc08464c2bcda1b875aa81d6207, 0xac5bdeeeb68faa4e03cb6585460438ac,
+        0x7b63fd27a824d754552b846c148657d, 0x88b1c6195a3d23c3aed228d429181d46,
+        0x9bd671d5436584afeda03ae6c931fcfe, 0xfe07d3308f75bb74e60050c28fccf2e9,
+        0x211c0e9543838d5eab904b3d6ebe0153, 0x74eecf2c52f8bf28cd0273907304c8da,
+        0x347e00e8efe0895cbe1bb6f4df80d47c, 0x878e3f487f62e18c28159a5589297f2,
+        0xaf091e02cae9b3744cefceea21730175, 0x312fefcdae7aee99b43ff0ab48aa6304,
+        0x5f53671654e7c71956f83f219d701a24, 0x724941612a3100f17f86ecf1e2cc751c,
+        0x8bb4c755b6d7b5cb6027d1afdb9066de, 0x4eb800d42d8e89dba28a8f6fa89562cb,
+        0x2872c2a57f04ae7a51a9b384b1200b60, 0x6c6ff716ab1a81918522f40f9ee1c8cc,
+        0xde2493b8074b51f2b7cc0114881713ee, 0x4a2c043435131f10297ff872498c25b6,
+        0xd55ff0ade1216031a36e431e9b03e8e3, 0x857bd50d8d57c2d3e11e2d4d6b135ad,
+        0xa486c08c8d151e72c8b97fcd4ccaa0ad, 0x76d08d240e250da52dce8c2052f61364,
+        0x53a09a4da89e507ff757d3fc410bb71d, 0x941fdc43d13375298c18a40af6abc9e0,
+        0xefd08f245f0f092568ef57492d33f65, 0x8da5e946d499d569d8c003ea9b9afa93,
+        0x6c1c8b0276883279d581ca12ab58d201, 0x9691ecff33fbb5e0f7764d7f282a8fb6,
+        0x984bf9572b2ae044802f5219f1056ed7, 0x12678a29c0e770bf16b3d53e6d03dae2,
+        0x9381a2478487c317a63c4b6344abd6bf, 0x520082fafa6858c666bbefe33618f69c,
+        0x1503b35e8f23674b9a6824520bc7fcb6, 0x5a07d36244b594a91908a612c3bbf7fd,
+        0x3ca04f4ff580357a22e0f8b4367561ea, 0x93a00fc12bca9d16ab62219525b3fa99,
+        0xb02e7acb54a369ed144b78c01d6aa99d, 0x839ef3c4eeaa66d820d48b7ae85a7fef,
+        0x77da9aac83611e37df13d2f70ce06a14, 0xc0a754ab88fe99a3c5d20f13c6fb322e,
+        0xc9f98648db4873937970787a40a13e5d, 0xab8c90f16b86bf8b07fad1a2ce9b1606,
+        0x8aed6d757f1ae9fb6380b40e3aa6e2b3, 0xd36c924729b7ae622abfb3eee7e28d76,
+        0xf65c4c8c2752aa186f6ec98fc233c542, 0x967afb025632788095995419e70412c0,
+        0xa7f50274a739ed2567809b8c790256f1, 0x768570daf84d2cc40e5ddeb6f794d6c5,
+        0xa5562721686132648d7058f0128bfcfa, 0x4c68ebf3cfd319c49e151016ce07b3fb,
+        0x74f8522e2476f0a1f281b897cf636865, 0x8dd07aea33e729393e7beca07691f15f,
+        0x71e61361911d67644278136fac8e0e0, 0xc5b23951f030f3c9742bc16a34052666,
+        0xf7a3f49172058e47c3da645b98df966e, 0x2e7063c667199fac250ddbb947fe0d3f,
+        0xba277be70ac9c015ffc4920c4259a131, 0x6a49184520bb88c09691ba834ffe97fe,
+        0x2ff28d3b0fc0e7884d53dbcbd69304d0, 0x12871174ec9255cf1d935ba541433dd9,
+        0xcc1275d719ba4fccde4ef2222e96884c, 0xabf034929b19813b7fb7edd61780aa6e,
+        0xd3e199ed811835bca9d5aac195f93cf6, 0xa39ee90388fa38e9f6c32a7ef2429007,
+        0xe8c93aac6893b1683ea6210d8fa4f46c, 0x5e9fb4644c78c587eb43f015779bb040,
+        0x576276b8daf751642d735b04e61f458d, 0xa35857a421f738896219bfa5515456fc,
+        0x65c8ee7f78f42aa5495fda29f162588c, 0x9010b566d6e56f861b9711df90a226a9,
+        0x76c2a56577000f748d65b087254d9ab4, 0x3effa0f135d9add89627b33bab231de2,
+        0x270ff8ff93af5591e68e4f77259fafe, 0xb1bf5546b0b059358c9abf906b6690f7,
+        0x6cd47c459ec9046bbb8329817a60ae11, 0x1cdd18d2cd9c6a31a8d9832e2e48cd2c,
+        0x38692ef61bf1d3e3b00b869934475758, 0xc479d3cabdf5beaa0cb8346b4d51bc53,
+        0xb82f3e70958739b92f7f77cd6461b354, 0x5d7e46b27e1324d0f0a9fc3e6149cca4,
+        0xed37f07d0557f4157d883c2f60af124f, 0x520dd0f9e1d608ce77d0105848c59d1b,
+        0xdd21fc38003142b9f6bdb08050aaf97a, 0x3871bc5d0b8df1061ed5016e06fb76a6,
+        0x972cc2c80ea1707a73976e2dd1efb86f, 0x8485340f994a52f3a9d37db285d9cf2f,
+        0x50884b82de31d8c12a64cf0447f0468f, 0xbc76d016c6ebbea013ccfe4fabe073a3,
+        0xb7728dfc35193423ea77d836c98194c7, 0x7ba04bc6e919534b024eee7e4369fbf9,
+        0xb651f2e1df02fb785a646640513e3f0d, 0x61198740d7531f424976340724688866,
+        0xc809c67b2189956814717403104339fa, 0xa622cec564f8aab28c3607f05cf85e3e,
+        0x80aa1bdc8fe3375e7abcbae1dd45265b, 0x30ce9849f3e89bfc30d2e93b7dda081e,
+        0x2819140dec43eab5030b47db33047c07, 0x367fc02dd8105e95fb0c2892a9ab1c0a,
+        0x10190d2a4fe8c02b1029a52f7a2acf85, 0xc36afacd4ee44124af06a3aa646c628c,
+        0x298a0aa8ff612006b6616374ac4e104c, 0x55bf9062990bd10003564b1ec8ee0d05,
+        0x5a8252f798018b93ea87b4a85e4bd570, 0x2318e21978966f1cfeddea4510267720,
+        0x7f1f2ef490af7629ea2e90e0be43d007, 0xd68899a14444f5c7471bf40a8fead45d,
+        0xecc813436f45f682f26d6bcdd98c7d94, 0x4cab0b844a1c98540f25feb44a801f6f,
+        0x32231ed3aae8b0b92f44a2f737f1541f, 0x884630c88ee77c8711b5a7ec16c24740,
+        0x36200641e9d6b886b9af5e31c6b68021, 0xf5f73818cf6a6debd10f9ed65beae6d5,
+        0x73cedc24144e1ae6dbf055bb19442b21, 0x69829a5e2dfae5b6b9c7794165b147f2,
+        0x7413ef9e2917262065a0311b13fcaae7, 0xb28508c4ea0f921567adff800fc1926,
+        0xd516f74d72ebe1ab7b7ffec6b7394fde, 0xa68b341fc47be00e16bfc9f9e5c89031,
+        0x15a0690e4eb2ffda8f7da2afaefdd1ca, 0x332d62fade74e18a5e224f8659ce9acc,
+        0xd882d3fbbf44f847192970b5bbe696c4, 0x8656c8693571ef87629b64dd8a713f60,
+        0xd20e3073dee61cc088cc757fd9cf0b56, 0xc838fc42e20a9c411c3d407f41979d00,
+        0x5b286072119de5860019a5a386b7c7f9, 0xb45759275dc2ac7c424de1cf9fdb8350,
+        0x1cbdd8b4bf5b2cdebadd1ec969cbfe32, 0xf7c63c8d5969c18207e430dbfe8f6063,
+        0xa96900aafe4a9826735bf1848d60047a, 0x2dd29b7fb0e6a924b374c7c88a65487e,
+        0x592375328d0c37f4cfbe3e6eaa327ce9, 0xad95b9825a02d4dfa682ed4f6c079253,
+        0x870ca5f20713859d91f76623411c3dd, 0xd474595ee70b440966f904fe7121604b,
+        0x67ab8ea35b9eebb771e699a53ff6c135, 0xace36c55cac31563d5d774587c0a3883,
+        0xa948eb3318e22fc330543ad3b6600dba, 0xd18c5cd8a4d38ddd97bb827f293a0456,
+        0xc42c681c11a94c1f73ee4c2fac1f7e75, 0x2aaf08fadaeaa523c48baed5ac5aa694,
+        0x4515505b92bbcc7a122affed267fe318, 0x9f744c818bdfa83687f24f8658f75aee,
+        0x7c802c810632482a8390aa2c3c9d3e47, 0xd31253d6406853c1014740dd9340591d,
+        0x357effdb13548a4dbd7eb10c7b5338e1, 0x64564ce1a35516be1d5728dbceaf4959,
+        0x8828dc2f32288ad7ea22c4237c095398, 0x4652ce5a33b824d66ddf1a56e2d3460b,
+        0xcb341d0f5cfa1a3ef97edc6d94dd1a98, 0xe28ae50b79e934363ed627045141876a,
+        0x13e34889cd0a9a29041421664dc0f92f, 0xec5a9fe0bc6a1ee4f0d54ef6f66199b5,
+        0xad37e0a16728616e0b18cae115b9b47c, 0x3e75097587d86505dad2d158082358c,
+        0x2a65b3de46f9a23f4f1f9e2f4ef37e6a, 0x41266fe3d0c167514b2e79f328c9a942,
+        0x5c3f971eb37e2f1506cd39f310497f43, 0x34933e2b2fb23081a0a485e76a075ac1,
+        0x9e4d896e675b61bb1f67a334780a0a87, 0xbe9dc444b3d4d0198a04c93253dff8d0,
+        0xcab858fd39d08d0b1a855efaa5369495, 0xf0b96cb8b718acfbd1d8614439c7fb39,
+        0xa16d18867f984e196821b861ca286ab7, 0x3881b951c05513330b9a6359f402ca70,
+        0xa38afc7cf6e9bdaaaf3314241695f2d3, 0xa36cb9cc7b0bd59df5097faf37ab2489,
+        0x1be9c6a268506c2d6eba6ada3a0e46fd, 0x2a22838321fa35af5348bba0093b5a96,
+        0x32fe48ea0035028e5aaf4bdf7fd20d5f, 0xa0a9c7d4337fb7d1b052c4d654e3a27a,
+        0x819a6c411fe66c7f80bd590f968b7f70, 0xf493f8ab1795ab003a2daf2cb278f0b,
+        0x6cb25592a44779c0c00ca2156a1e852e, 0xf8b0b36b7e003bd7f346be22b3d565c6,
+        0x3b4a5b2d1283a6e1a40af801b96e4ce7, 0xc2392add60fc1fd6dc2b314c878042b8,
+        0xc09f4d1b471dad4928be113ffae3a465, 0xf4328f544894c80e788fdd1ac3ea2aaf,
+        0x3b8ff7cd4bca3e2c23c6484ca1289efb, 0x731570c8e5e25d714eb5429da1d542b6,
+        0x6675594e1423e145e9842238c8ba9b72, 0x4f24aae8267cfd36d02d766f8b049aed,
+        0x9a8194b96dbf408b62594e9abfdc501c, 0xcc56631c81a81f23bc4b35cd44a2a687,
+        0xd79fc28d4fafebdcccfac53028ea7360, 0xb5d1e7b6e7c7310dbd286a473d22dbd9,
+        0x193e96858b35a4a7ab0f450c8d23d781, 0x24b7ce46d47336c8190f37ae6c1027,
+        0x290260e9501b6f419e9253a46c6cb60c, 0x2b73d825ab9938e14a4b346a1dc754c2,
+        0x7cc24c20f4e71dddf5078959164a5ef3, 0xbe402770e449389c4562c4fc53c9ed92,
+        0x1a92a94f2edbe76e19479dbae9096c17, 0xdf5ca4dc59d7c12ab7eee237df48c705,
+        0x57e43ae2ac14c4dfd1192ecff56868d, 0x6705a70498e2855acbaad1fb404deac5,
+        0x270160e227e58be4e3917e9a03c43509, 0x9eab8e48839453f58160cab146beb7fc,
+        0xae4702a1957dc8bc1e0509e65b591f59, 0xf2cee7bcdea5a07d84e6d7d321304625,
+        0xdfc1ad5cc2ccd30093bcac8e68afa229, 0xc94a18026ab173d3d7a63fc8287cbc67,
+        0x6dc1c216889a606e79d1d869906ab9c6, 0xe3c98aa7211e44113780fb64416ff100,
+        0x8214d85e2b43c8e946ecc6bfa59fc00, 0x78d63eb48c9ff2d2b5954bcdc692e138,
+        0xd392782bca422b1fee25e8ade9a3b87a, 0xe7765b435a50635d5f01c739e48a7259,
+        0xac0f6b26619fc918c211519a2db94605, 0xa2dad2ecaaca6abf1b5ffa7b1f1631e8,
+        0x74219e82f4621b90967e2b1da4189d3e, 0x249c3ad50a5f2732de768b05fbec109a,
+        0x82e89d0d23474b2f9240425cc5afbed6, 0xbd740ac4cb06b6b642c6f3909161c3bf,
+        0x70c24d1332a67f9de3fb978f9987d1cc, 0xf9d520697b35c2157a8741455d0b79d0,
+        0xbcfc7011bc442df640276d9f02fe27b5, 0xce8ccfeccaaadcd84d90ad163e261b92,
+        0xfb6d1b40febd3c447fae009cd583949d, 0xdeac92196d7af3a4b4e9ad87b7fb8ac1,
+        0x48bdfdf0b0db875dc40c1418e9b33895, 0xaafa44efae2f249d8de5eb5213c8c8be,
+        0x34f7da8b37ed3dea040064dd729b2542, 0x2f8eda7cc4f6749e9246b60e8666366f,
+        0x98b4bff0f25a343b19680d268815eea9,
+    ];
+    let expected = poseidon_hash_span(input.span().slice(0, 4));
+    assert(
+        expected == 0x6bdf6401b3aaec5b1cc1ee4f0546712699f9bb5223f9d43396a73c92f757f4c,
+        'constructor mismatch',
+    );
+    check(
+        "LmsBlake",
+        expected,
+        0x3716864b60b480de4201d7a15d0ccdf57f4777c44db7c7327ebd3fc400febf2,
+        input.span(),
+        1,
+    );
+}

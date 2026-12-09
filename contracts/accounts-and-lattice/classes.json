@@ -1,0 +1,212 @@
+{
+  "argent-stark": {
+    "directory": "argent/stark",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0x73414441639dcd11d1846f287650a00c60c416b9d3ba45d31c651672125b2c2",
+      "compiledClassHash": "0x50a05e7d856785aa3852f3a567e27eddb2f2298596710b184e6f437f978497f",
+      "casmWords": 80461,
+      "sierraWords": 33075
+    }
+  },
+  "argent-hash": {
+    "directory": "argent/hash",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0x3018de2860b820c686a63b0f4de3975e4970b2568fc284e73fe95ed953fdb9f",
+      "compiledClassHash": "0x504b6901ab6da9a87806c1edff2091a4aea358980b3141b951155472ca86199",
+      "casmWords": 81040,
+      "sierraWords": 33423
+    }
+  },
+  "argent-hash-fast": {
+    "directory": "argent/hash-fast",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0x30cf8f5f81c16774bbab31968518ed8485a6161380e3ee4b839026a3f690ad7",
+      "compiledClassHash": "0x2251102ea3960982946ad5387fed4b5add7d837c028bcaed68e36042005512a",
+      "casmWords": 81259,
+      "sierraWords": 33503
+    }
+  },
+  "argent-falcon-inline": {
+    "directory": "argent/falcon-inline",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0x15bfd9d5e25e5b3de1562f4af978a953aa81dab99fdd93c2a5bfff5ddff2254",
+      "compiledClassHash": "0x16f63f412a579e593fd910a0dd4ed0260f23ac671fdb1a01118593027b7b7c5",
+      "casmWords": 80989,
+      "sierraWords": 33413
+    }
+  },
+  "argent-falcon-stored": {
+    "directory": "argent/falcon-stored",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0xa230ecad067c1318f9e4136131e15e4b56f4d47e4fd3eb461d67df88ab4716",
+      "compiledClassHash": "0x45b0dadc1930baaa8a0fe57272ff083c8ddaa4d7ab94d9e5ad1f825dbb31fb5",
+      "casmWords": 80935,
+      "sierraWords": 33414
+    }
+  },
+  "argent-ml44": {
+    "directory": "argent/ml44",
+    "stem": "argent_ArgentAccount",
+    "scarb": "2.10.1",
+    "profile": "release",
+    "identity": {
+      "classHash": "0x1b20f97464f6a7adf7e523646ed6b837e5bd30de1d41d2492abdaa1ae77485b",
+      "compiledClassHash": "0x7f35a9b80ee85d2634cb77046c799b6fd3b53cdfb34ae1028b70093c23f5e86",
+      "casmWords": 80935,
+      "sierraWords": 33414
+    }
+  },
+  "falcon-library": {
+    "directory": "falcon/falcon/verifier",
+    "stem": "argent_falcon_Falcon512ShakeLibrary",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "identity": {
+      "classHash": "0x2709ae969351c875c895a24ab89f1c18f75f5c8203df5dfc7805f8ba9fea45a",
+      "compiledClassHash": "0x113b7c6267af744fd35df8ab82ca6fdd0f75800410331374909fbb26b09bb32",
+      "casmWords": 58842,
+      "sierraWords": 59231
+    }
+  },
+  "falcon-stored-library": {
+    "directory": "falcon/falcon-stored/verifier",
+    "stem": "argent_falcon_Falcon512ShakeLibrary",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "identity": {
+      "classHash": "0x60e7c7b1be8557673b57dac3d0b9983a45d9042ef622cb9648bdd9e44a51435",
+      "compiledClassHash": "0x551a3fa08019815e091fb27467d5f8d85868a69fd52772b631b4f5b8198eb31",
+      "casmWords": 59909,
+      "sierraWords": 59766
+    }
+  },
+  "original-falcon-512": {
+    "directory": "falcon/original",
+    "stem": "pq_accounts_Falcon512Account",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "contract_class.json": "ea9ebf2731dbcfee7f379b12e2568fe0fd7e32630a373c51a87ed19b7471008c",
+      "compiled_contract_class.json": "38b7b14e02e40d94b642abb84a735d22e8b9401afd4a300ad4538978dc472a34"
+    }
+  },
+  "original-falcon-512-shake": {
+    "directory": "falcon/original",
+    "stem": "pq_accounts_Falcon512ShakeAccount",
+    "scarb": "2.18.0",
+    "profile": "dev"
+  },
+  "original-falcon-512-poseidon": {
+    "directory": "falcon/original",
+    "stem": "pq_accounts_Falcon512PoseidonAccount",
+    "scarb": "2.18.0",
+    "profile": "dev"
+  },
+  "record-falcon-512-shake": {
+    "directory": "falcon/record",
+    "stem": "pq_accounts_Falcon512ShakeAccount",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "contract_class.json": "3908fd2527f8e3cb4d7d3ee0d97649e4eb01e7a587a98f5d8c85260de412bcda",
+      "compiled_contract_class.json": "eb17258b695788f3c9150d78b1bf22c7898ef793cf3a8cc18002205f13110f87"
+    }
+  },
+  "record-opt-falcon-512-shake": {
+    "directory": "falcon/record-opt",
+    "stem": "pq_accounts_Falcon512ShakeAccount",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "contract_class.json": "907927dd9aa30a16d2569f72f5c0dfaeb7a43e6a12b93bbb50d735ecaf18c861",
+      "compiled_contract_class.json": "308420ca558c254bb995b1c126e18409718b2445d493c27500e7a750d76eda9f"
+    }
+  },
+  "blake-opt-falcon-512": {
+    "directory": "falcon/blake-opt",
+    "stem": "pq_accounts_Falcon512Account",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "contract_class.json": "b77c5596dc7617fef34dc1f40e55b023ae7a57ef67db6e4d9bc4e04701f91a4e",
+      "compiled_contract_class.json": "d6a4f942b373ce0219d52c4226d144b58c36fb37b03739caa7b0f7eb6b2bf4d7"
+    }
+  },
+  "ml44-library": {
+    "directory": "ml-dsa/44-library",
+    "stem": "pq_accounts_ArgentMl44Library",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "identity": {
+      "classHash": "0x10a60a573b41eed6f4683f2a4fd59973171e5fe7d7a7dfb7b5609499741d26",
+      "compiledClassHash": "0x5a084e2648028299005f396dc16421bf255514eb1aba9bc29eda7013934d219",
+      "casmWords": 79134,
+      "sierraWords": 69533
+    }
+  },
+  "ml65-account": {
+    "directory": "ml-dsa/65",
+    "stem": "pq_accounts_MlDsa65Account",
+    "scarb": "2.18.0",
+    "profile": "dev"
+  },
+  "ml87-account": {
+    "directory": "ml-dsa/87",
+    "stem": "pq_accounts_MlDsa87Account",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "compiled_contract_class.json": "6739b22c5508cd519c85eef0d2002c55556e88216163cb13e593dc55ab33c10f",
+      "contract_class.json": "d79c5659443192406d918fdba25d69fc6dcc645d021ad944e811955b5899f5ac"
+    }
+  },
+  "ml44-standalone": {
+    "directory": "ml-dsa/44-standalone",
+    "stem": "pq_accounts_MlDsa44CachedAccount",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "sha256": {
+      "compiled_contract_class.json": "8381ba68fd032779e042dc40a001245b56ac8e749edde730bd6c7dec8878d620",
+      "contract_class.json": "8bb79337da56029afb3be7589b80a608b1e1ad7fa5ea6e994ee18dc73fa78845"
+    }
+  },
+  "mayo2": {
+    "directory": "diversity/lab",
+    "stem": "diversity_Mayo2",
+    "scarb": "2.18.0",
+    "profile": "dev",
+    "identity": {
+      "classHash": "0x37f7b97817ac2ae613c18771b8e57b9c9cdf5d641db0a3e692d3309568ca98d",
+      "compiledClassHash": "0x1a0a13f301961ae7d59250cf2a031702cbc0d525d55a93a76b16a7bb358d16b",
+      "casmWords": 38698,
+      "sierraWords": 39949
+    }
+  },
+  "faest-sqisign-kernels": {
+    "directory": "diversity/kernels",
+    "stem": "diversity_TranscriptKernels",
+    "scarb": "2.18.0",
+    "profile": "dev"
+  },
+  "falcon-1024": {
+    "directory": "falcon/1024",
+    "stem": "pq_accounts_Falcon1024Account",
+    "scarb": "2.18.0",
+    "profile": "dev"
+  }
+}

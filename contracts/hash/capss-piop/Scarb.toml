@@ -1,0 +1,10 @@
+[package]
+name = "capss_piop"
+version = "0.1.0"
+edition = "2024_07"
+
+[dev-dependencies]
+snforge_std = "=0.59.0"
+
+[tool.scarb]
+allow-prebuilt-plugins = ["snforge_std"]

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+"$REAL_SCARB" "$@"
+case " $* " in
+  *" build "*)
+    for f in "$PROFILE_LAB"/inputs/*.contract_class.json; do
+      name=$(basename "$f" .contract_class.json)
+      for asset in "$PROFILE_LAB"/target/dev/*_"$name".test.contract_class.json; do
+        test -f "$asset"
+        cp "$f" "$asset"
+      done
+    done;;
+esac

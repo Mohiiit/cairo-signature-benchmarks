@@ -1,0 +1,39 @@
+# Signature validation in Argent
+
+We benchmarked account authorization for a Starknet INVOKE v3 transaction that transfers one base unit of STRK. The control is ArgentAccount 0.5.0 with a single Stark ECDSA owner. Each alternative validates the transaction hash in Cairo. Signing takes place off chain. The experiment asks which signatures fit the validation allowance and what the downstream proof actually costs. Account forks, verifier libraries and auxiliary signers written for these experiments are unaudited.
+
+## December 9 comparison
+
+| Account | Included | Mean validation Sierra gas | Mean raw validation VM steps | Signature felts | Median SNOS seconds | Median STWO seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Unchanged Argent Stark ECDSA | 3/3 | 255,085 | 1,114 | 2 | 2.11 | 29.72 |
+| Falcon-512 SHAKE with stored public key | 3/3 | 24,872,838 | 150,168 | 64 | 4.77 | 32.89 |
+| leanSPHINCS Poseidon | 3/3 | 5,569,333 | 42,594 | 259 | 3.09 | 32.92 |
+| StarkWare SPHINCS+ BLAKE2s-128s | 3/3 | 60,708,209 | 458,734 | 260 | 3.07 | 31.90 |
+| SLH-DSA-SHAKE-128s | 0/3 | 400,575,863 | 103,148 | 260 | — | — |
+
+**The BLAKE2s profile fit the chain’s 100M Sierra gas allowance on all three transfers.** Its 59.74M–62.07M range includes the Argent owner's decoding and the complete Cairo verifier. We adapted the SPHINCS+ 128s implementation at StarkWare’s s2morrow revision 831bb518, with BLAKE2s and sparse four-byte-aligned addresses. The upstream demo ignores the returned Boolean for that feature combination. Our adapter enforces the Boolean. Real signed inputs were also checked with the original verification routine and an independent reference verifier. Altering a message, key or authentication path was among the rejection controls. These are implementation checks. FIPS 205 defines SHA2 and SHAKE parameter sets. This BLAKE2s profile has a custom signer and no independently established NIST category. [Pinned implementation](https://github.com/starkware-bitcoin/s2morrow/tree/831bb518b06df614462e8883e1e2c5d627ec437e/packages/sphincs-plus) · [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)
+
+**Stateless leanSPHINCS Poseidon is our first candidate for a cost-driven cryptographic review.** It used 10.90× less validation gas than the BLAKE2s profile, with one fewer signature felt. The two rows use different signature constructions and account adapters. Inside the verifier alone, the respective means were 5.28M and 59.97M gas. The whole-block proof medians were within 1.02 seconds. Three blocks per candidate give little information about sustained throughput or tail latency.
+
+**Falcon is useful where signature transport matters.** The account stores the public verification key at setup. Its private signing key stays off chain. At 64 felts its signatures were about a quarter of the size of the two stateless hash-based rows. Our December 8 matrix also measures the inline-key variant and cached ML-DSA-44. Falcon and ML-DSA use lattice assumptions. ML-DSA parameters are standardized under FIPS 204. “Cached” describes retained public verification material. [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [Falcon specification](https://falcon-sign.info/falcon.pdf)
+
+**Stateful options have a separate operating cost.** In the December 8 run, leanXMSS Poseidon used 4.07M gas and 56 felts. That comparison assumes the signer can allocate each one-time leaf once and preserve that decision across backups, concurrent devices and failed submissions. leanSPHINCS is the stateless experiment. “Leaf” in the matrix refers to a WOTS+ construction. Variant names using Poseidon, BLAKE2s or a different truncation may identify a distinct cryptographic construction. A lower gas charge cannot establish its security.
+
+## How the measurements were collected
+
+1. Start an isolated, funded Madara dev chain with Starknet 0.14.2 execution rules. Deploy unchanged Argent and the selected account forks. Declare the chosen verifier library and bind its class and public key at deployment. Give each account enough STRK for three transfers and fees. Use the settings in the reproduction guide. Each campaign has its own chain and baseline.
+2. Build a single INVOKE v3 token transfer, sign its canonical transaction hash with the candidate owner and broadcast it with validation and fee charging enabled. The amount is one base unit. For each admitted account, repeat at nonces 0, 1 and 2 and include exactly one transfer in each sampled block. Check the sender, key binding, transfer event and receipt. Declaration, funding, deployment and negative controls are outside the sampled blocks. Sender, keys and some resource bounds differ between accounts. Rejected attempts varied a resource bound to obtain three distinct signed hashes at nonce zero.
+3. Capture the account validation invocation and its nested verifier, the receipt and the block resource counters. Replay the deployed Sierra/CASM at the original sender address with its constructor, signature, transaction hash, nonce, calldata and pre-validation state. Compare live gas with the matched replay. Run the same account call in Cairo-step tracking mode and extract only the validation frame. For rejected cases, the live node rejected at the 100M cap. Uncapped local replay returned VALID and yielded the complete gas and step counters. Offline receipt and timing fields are deliberately absent for these cases.
+4. Execute each accepted block in SNOS, produce its Cairo PIE and check the program output against block hashes and roots. Run STWO serially with six CPU threads. Record proof generation and verification separately. Independently verify the serialized proof and check rejection with a changed public root. The larger campaign covers 72 included blocks and the follow-up covers 12. The included BLAKE proof fixture can be inspected independently.
+5. Use arithmetic means for gas and steps, medians for elapsed times. Each successful row includes three separately signed transactions; they are three observations, not three timing repetitions of an identical input. Signature length includes the actual Argent framing. The archived measurements cover a single transfer type.
+
+## Reading the files
+
+- [December 8 matrix](results/dec08.md) covers 24 accepted account configurations and eight rejected configurations. [Accepted chart](results/dec08-accepted.png) · [Rejected chart](results/dec08-rejected.png)
+- [December 9 comparison](results/dec09.md) covers four accepted configurations and the rejected SHAKE-128s control. [Chart](results/dec09-comparison.png)
+- [Raw samples in CSV](results/samples.csv) and [JSON](results/samples.json) contain one row for each of 111 signed inputs. An empty CSV field indicates that no such measurement exists. SHA-256 proof digests are for the archived uncompressed serialized proof; PIE digests are for the execution ZIP. Most original proof binaries are represented by their digests.
+- Account validation gas includes its verifier. Receipt gas also includes transfers and fees. Raw VM steps exclude OS syscall work. SNOS transaction steps include validation, token transfer and fee processing. The bouncer proving weight is Madara’s block admission counter. The SNOS resource weight is reconstructed from realized block resources. Both are recorded separately. STWO seconds measure actual proof generation for the entire block. Aggregation and L1 settlement are outside these timings.
+- The December 8 accepted chart uses the bouncer weight. The December 9 chart uses the reconstructed SNOS weight. Compare like-named fields within a campaign; each campaign has a fresh baseline.
+
+[Earlier Falcon hash variants, ML-DSA-65, partial primitive tests and off-chain signing](results/earlier-experiments.md) have different measurement scopes and are presented separately.

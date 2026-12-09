@@ -1,0 +1,9 @@
+[package]
+name = "sphincs_plus"
+version = "0.1.0"
+edition = "2024_07"
+[lib]
+[features]
+default = []
+blake_hash = []
+sparse_addr = []

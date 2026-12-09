@@ -1,0 +1,62 @@
+name: Signature benchmarks
+run-name: Signature validation · ${{ github.run_number }}
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signature-benchmark-publication
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install pinned benchmark tools
+        run: |
+          bash ci/install-tools.sh "$RUNNER_TEMP/benchmark-tools"
+          echo "$RUNNER_TEMP/benchmark-tools/bin" >> "$GITHUB_PATH"
+          python -m pip install numpy==2.0.2 pycryptodome==3.23.0 beartype==0.23.1 poseidon-py==0.2.0
+          npm ci --prefix contracts/accounts-and-lattice/tools --ignore-scripts --no-audit --no-fund
+      - name: Run fresh transfers and replay signed inputs
+        run: |
+          python ci/live.py --output "$RUNNER_TEMP/report.md"
+          printf '\n[Workflow run](%s/%s/actions/runs/%s) · Source commit `%s`\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benchmark-report
+          path: ${{ runner.temp }}/report.md
+          if-no-files-found: error
+
+  publish:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: benchmark-report
+      - name: Publish Markdown report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          path="results/runs/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.md"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" \
+            -f branch=main -f message="docs(results): publish benchmark run $GITHUB_RUN_NUMBER" \
+            -f content="$(base64 -w0 report.md)" --silent
+          printf '[Published report](%s/%s/blob/main/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$path" >> "$GITHUB_STEP_SUMMARY"

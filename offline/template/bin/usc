@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+case "$*" in
+  "compile-contract --sierra-path "*.test.contract_class.json)
+    stem=$(basename "$3" .test.contract_class.json)
+    class=${stem##*_}
+    cmp -s "$3" "$PROFILE_LAB/inputs/$class.contract_class.json"
+    cat "$PROFILE_LAB/inputs/$class.compiled_contract_class.json";;
+  *) exec "$REAL_USC" "$@";;
+esac

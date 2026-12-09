@@ -1,0 +1,16 @@
+[package]
+name = "s2m_blake"
+version = "0.1.0"
+edition = "2024_07"
+cairo-version = "2.18.0"
+[dependencies]
+starknet = "=2.18.0"
+sphincs_plus = { path = "vendor", features = ["blake_hash", "sparse_addr"] }
+[dev-dependencies]
+snforge_std = "=0.59.0"
+[[target.starknet-contract]]
+sierra = true
+casm = true
+allowed-libfuncs-list.name = "experimental"
+[tool.scarb]
+allow-prebuilt-plugins = ["snforge_std"]
